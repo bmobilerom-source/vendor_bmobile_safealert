@@ -1,0 +1,3 @@
+-keep class com.bmobile.safealert.** { *; }
+-keep class com.android.settingslib.widget.IllustrationPreference { *; }
+-keep class com.airbnb.lottie.** { *; }

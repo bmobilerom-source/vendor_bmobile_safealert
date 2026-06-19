@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="safealert_title">SafeAlert</string>
+    <string name="safealert_summary">Shake SOS, SMS alerts, and EU helplines</string>
+    <string name="safealert_category_title">SafeAlert</string>
+    <string name="safealert_intro_title">How it works</string>
+    <string name="safealert_intro_summary">Shake your phone to alert trusted contacts by SMS, siren, or call. Runs entirely on your device — no account or cloud.</string>
+    <string name="safealert_setup_title">Setup status</string>
+    <string name="safealert_triggers_category">SOS triggers</string>
+    <string name="safealert_actions_category">Test &amp; verify</string>
+    <string name="safealert_resources_entry_title">Guides, helplines &amp; attribution</string>
+    <string name="safealert_resources_entry_summary">EU numbers, safety tips, survivor guides, and credits</string>
+    <string name="safealert_resources_page_title">Guides &amp; helplines</string>
+    <string name="safealert_resources_page_summary">Emergency numbers, practical safety tips, and guides for adults and children. Tap a number to dial.</string>
+
+    <string name="safealert_test_title">Test alert</string>
+    <string name="safealert_setup_ready">All set — emergency contacts and permissions are configured</string>
+    <string name="safealert_setup_incomplete">Add emergency contacts in Emergency information, then grant permissions here</string>
+
+    <string name="safealert_shake_title">Use shake SOS</string>
+    <string name="safealert_shake_summary">Shake your phone firmly to trigger an alert</string>
+    <string name="safealert_shake_sensitivity_title">Shake sensitivity</string>
+    <string name="safealert_shake_sensitivity_summary">%1$s — adjust how hard you need to shake</string>
+    <string name="safealert_shake_sensitivity_less">Less sensitive</string>
+    <string name="safealert_shake_sensitivity_medium">Medium</string>
+    <string name="safealert_shake_sensitivity_sensitive">Sensitive</string>
+    <string name="safealert_shake_sensitivity_very">Very sensitive</string>
+
+    <string name="safealert_sms_title">Alert contacts by SMS</string>
+    <string name="safealert_sms_summary">Send a distress message with your location to emergency contacts</string>
+
+    <string name="safealert_siren_title">Play loud siren</string>
+    <string name="safealert_siren_summary">Sound an alarm during an alert</string>
+
+    <string name="safealert_call_title">Call for help</string>
+    <string name="safealert_call_summary">Dial %1$s during shake SOS</string>
+    <string name="safealert_call_summary_short">Dial 112 during shake SOS when enabled</string>
+
+    <string name="safealert_maps_title">Use Google Maps links when Maps is installed</string>
+    <string name="safealert_maps_summary_osm_default">OpenStreetMap links (default — privacy-friendly)</string>
+    <string name="safealert_maps_summary_google">Google Maps links when Maps is installed</string>
+    <string name="safealert_maps_summary_osm_fallback">OpenStreetMap links (Maps not installed)</string>
+    <string name="safealert_maps_example">Example link: %1$s</string>
+    <string name="safealert_maps_not_installed">Google Maps is not installed — SMS will use OpenStreetMap links</string>
+
+    <string name="safealert_test_title">Test alert</string>
+    <string name="safealert_test_summary">Try SMS, siren, or call — tap Stop alert to silence the siren</string>
+    <string name="safealert_test_dialog_title">Test alert</string>
+    <string name="safealert_test_dialog_message">Preview SMS:\n\n%1$s\n\nEach test runs only that action. Shake SOS uses whichever toggles are on above.</string>
+    <string name="safealert_test_siren">Test siren</string>
+    <string name="safealert_test_stop_siren">Stop siren</string>
+    <string name="safealert_test_send_sms">Send test SMS</string>
+    <string name="safealert_test_call">Call %1$s</string>
+    <string name="safealert_test_call_confirm">This will dial %1$s now. Continue?</string>
+    <string name="safealert_test_sms_sent">Test SMS sent to emergency contacts</string>
+    <string name="safealert_test_close">Close</string>
+
+    <string name="safealert_stop_alert_title">Stop alert</string>
+    <string name="safealert_stop_alert_summary">Silence the siren</string>
+    <string name="safealert_alert_stopped">Alert stopped</string>
+
+    <string name="safealert_helplines_title">Helplines &amp; support</string>
+    <string name="safealert_helplines_intro_summary">EU emergency and victim support numbers. Tap to dial.</string>
+    <string name="safealert_helplines_list_category">Numbers</string>
+    <string name="safealert_helplines_summary">EU emergency and victim support numbers</string>
+
+    <string name="safealert_tips_title">Safety tips</string>
+    <string name="safealert_tips_intro_summary">Practical ideas to help you stay safer day to day.</string>
+    <string name="safealert_tips_list_category">Tips</string>
+    <string name="safealert_tips_summary">Ideas to help you stay safer</string>
+
+    <string name="safealert_child_guide_title">Help for kids</string>
+    <string name="safealert_child_guide_summary">Simple guide to read with a grown-up</string>
+
+    <string name="safealert_dv_guide_title">Safety guide</string>
+    <string name="safealert_dv_guide_summary">How to set up and use SafeAlert safely</string>
+
+    <string name="safealert_footer">Shake SOS runs locally. Power-button Emergency SOS in Settings is separate. Adapted from SheGuard (MIT).</string>
+
+    <string name="safealert_sms_template">I need help. My location: %1$s\ngeo:%2$f,%3$f</string>
+    <string name="safealert_sms_template_no_location">I need help. I could not get my location.</string>
+    <string name="safealert_sms_contact_you">there</string>
+    <string name="safealert_sms_template_named">Hey %1$s,\nI need help!\nMy location: %2$s</string>
+    <string name="safealert_sms_template_named_no_location">Hey %1$s,\nI need help! I could not get my location.</string>
+
+    <string name="safealert_status_shake">Shake SOS: %1$s</string>
+    <string name="safealert_status_sms">SMS alerts: %1$s</string>
+    <string name="safealert_status_links">Location links: %1$s</string>
+    <string name="safealert_status_on">On</string>
+    <string name="safealert_status_off">Off</string>
+    <string name="safealert_status_manage">Manage SafeAlert</string>
+
+    <string name="safealert_helpline_112_name">Emergency services</string>
+    <string name="safealert_helpline_112_desc">Police, fire, ambulance — all EU countries</string>
+    <string name="safealert_helpline_116006_name">Victim support (EU)</string>
+    <string name="safealert_helpline_116006_desc">116 006 — support for victims of crime</string>
+    <string name="safealert_helpline_116111_name">Child helpline (EU)</string>
+    <string name="safealert_helpline_116111_desc">116 111 — help for children and young people</string>
+    <string name="safealert_helpline_uk_refuge_name">Refuge (UK)</string>
+    <string name="safealert_helpline_uk_refuge_desc">0808 2000 247 — domestic abuse helpline</string>
+
+    <string name="safealert_notification_channel">SafeAlert monitoring</string>
+    <string name="safealert_notification_title">Shake SOS is active</string>
+    <string name="safealert_notification_text">Shake your phone to alert emergency contacts</string>
+
+    <string name="safealert_permission_needed">Grant location, SMS, and phone permissions for full functionality</string>
+
+    <!-- Child guide (strings_safealert_child.xml merged here for portability) -->
+    <string name="safealert_child_intro">SafeAlert helps a trusted grown-up get help fast on the phone. It is not a game. Only use it for a real emergency when a grown-up showed you how.</string>
+    <string name="safealert_child_shake">Shake the phone hard only if a grown-up taught you. Shaking for fun can worry people.</string>
+    <string name="safealert_child_sms">The phone can text people the grown-up chose and share where you are.</string>
+    <string name="safealert_child_siren">The phone can play a very loud alarm so people nearby hear you.</string>
+    <string name="safealert_child_112">112 is for real danger right now — fire, someone badly hurt, or you feel very unsafe.</string>
+    <string name="safealert_child_rules_ok">Tell a grown-up you trust if you are scared. Call 112 only in a real emergency.</string>
+    <string name="safealert_child_rules_not">Do not shake the phone as a joke. Do not press emergency buttons for fun.</string>
+
+    <!-- DV survivor guide (strings_safealert_dv.xml merged here for portability) -->
+    <string name="safealert_dv_intro">SafeAlert helps you ask for help discreetly when calling out loud may not be safe. It runs only on your phone — no cloud account.</string>
+    <string name="safealert_dv_setup">Set up in private: add emergency contacts you trust, grant permissions, enable the features you need, then use Test alert.</string>
+    <string name="safealert_dv_shake">Shake SOS lets you trigger an alert without opening apps. Firmly shake the phone once SafeAlert monitoring is on.</string>
+    <string name="safealert_dv_sms">SMS alerts text your emergency contacts with a location link. OpenStreetMap is used by default for privacy.</string>
+    <string name="safealert_dv_siren">The siren is loud and may draw attention nearby. Enable only if that helps your situation.</string>
+    <string name="safealert_dv_call">Calling 112 connects to emergency services. Enable if you may need immediate services during shake SOS.</string>
+    <string name="safealert_dv_limits">SMS and call logs may be visible on this device. SafeAlert is not a substitute for professional safety planning or local support services.</string>
+    <string name="safealert_dv_incident">During an incident: shake the phone if enabled, move to safety if you can, and wait for your trusted contacts or services to respond.</string>
+    <string name="safealert_dv_helplines">116 006 offers EU-wide victim support. National helplines are listed above.</string>
+
+    <!-- Safety tips -->
+    <string name="safealert_tip_home">At home: know two ways to leave. Keep your phone charged. Tell someone you trust about your plan.</string>
+    <string name="safealert_tip_public">In public: stay near exits and other people when you feel unsafe.</string>
+    <string name="safealert_tip_phone">On your phone: complete SafeAlert setup in private. Use Test alert to practice.</string>
+    <string name="safealert_tip_emergency">If you are in immediate danger, call 112. For support and advice, use 116 006 where available.</string>
+
+    <!-- Settings dashboard (IA_SETTINGS alias) -->
+    <string name="safealert_settings_dashboard_summary">Shake SOS, SMS alerts, and EU helplines</string>
+</resources>

@@ -1,0 +1,20 @@
+// SafeAlert — portable emergency SOS library for EmergencyInfo host integration.
+
+android_library {
+    name: "SafeAlertLib",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
+    static_libs: [
+        "androidx.appcompat_appcompat",
+        "androidx.preference_preference",
+        "androidx.fragment_fragment",
+        "androidx.coordinatorlayout_coordinatorlayout",
+        "com.google.android.material_material",
+        "SettingsLibIllustrationPreference",
+    ],
+}

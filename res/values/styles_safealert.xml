@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SafeAlert" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/safealert_primary</item>
+        <item name="colorPrimaryDark">@color/safealert_primary_dark</item>
+        <item name="colorAccent">@color/safealert_accent</item>
+        <item name="android:statusBarColor">@color/safealert_primary_dark</item>
+        <item name="android:navigationBarColor">@color/safealert_window_background</item>
+        <item name="android:windowBackground">@color/safealert_window_background</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+        <item name="alertDialogTheme">@style/Theme.SafeAlert.Dialog</item>
+    </style>
+
+    <style name="Theme.SafeAlert.Dialog" parent="Theme.AppCompat.DayNight.Dialog.Alert" />
+</resources>

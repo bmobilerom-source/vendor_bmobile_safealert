@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="safealert_list_padding_top">8dp</dimen>
+    <dimen name="safealert_list_padding_bottom">24dp</dimen>
+</resources>

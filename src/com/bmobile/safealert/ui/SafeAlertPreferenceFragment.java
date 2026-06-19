@@ -1,0 +1,371 @@
+package com.bmobile.safealert.ui;
+
+import android.app.AlertDialog;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SeekBarPreference;
+import androidx.preference.SwitchPreferenceCompat;
+
+import com.bmobile.safealert.R;
+import com.bmobile.safealert.alert.SafeAlertHelper;
+import com.bmobile.safealert.host.EmergencyInfoHostBridge;
+import com.bmobile.safealert.location.LocationLinkHelper;
+import com.bmobile.safealert.prefs.SafeAlertPreferences;
+import com.bmobile.safealert.service.ShakeSosService;
+
+public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
+    private static final int REQUEST_PERMISSIONS = 1001;
+    private static final String PREF_STOP_ALERT = "safealert_stop_alert";
+
+    @Override
+    public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+        setPreferencesFromResource(R.xml.safealert_preferences, rootKey);
+        bindStopAlertPreference();
+        updateSetupBanner();
+        updateMapsSummary();
+        updateStopAlertVisibility();
+        bindShakeToggle();
+        bindShakeSensitivity();
+        bindSmsToggle();
+        bindCallToggle();
+        bindSirenToggle();
+        bindMapsToggle();
+        bindTestPreference();
+        bindCallSummary();
+        SafeAlertAdaptiveCardHelper.apply(getPreferenceScreen());
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        SafeAlertAdaptiveCardHelper.tunePreferenceList(this);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateSetupBanner();
+        updateMapsSummary();
+        updateStopAlertVisibility();
+        updateShakeSensitivityVisibility();
+        syncShakeService();
+        if (getActivity() instanceof SafeAlertSettingsActivity) {
+            SafeAlertSettingsActivity activity = (SafeAlertSettingsActivity) getActivity();
+            if (!activity.hasCorePermissions()) {
+                activity.requestNeededPermissionsIfMissing();
+            }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            int[] grantResults) {
+        if (requestCode != REQUEST_PERMISSIONS) {
+            return;
+        }
+        updateSetupBanner();
+        syncShakeService();
+        if (!hasCorePermissions()) {
+            Toast.makeText(requireContext(), R.string.safealert_permission_needed,
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void bindStopAlertPreference() {
+        Preference stop = findPreference(PREF_STOP_ALERT);
+        if (stop == null) {
+            return;
+        }
+        try {
+            stop.setVisible(false);
+        } catch (NoSuchMethodError ignored) {
+        }
+        stop.setOnPreferenceClickListener(p -> {
+            SafeAlertHelper.stopAlert(requireContext());
+            updateStopAlertVisibility();
+            Toast.makeText(requireContext(), R.string.safealert_alert_stopped,
+                    Toast.LENGTH_SHORT).show();
+            return true;
+        });
+    }
+
+    private void updateStopAlertVisibility() {
+        Preference stop = findPreference(PREF_STOP_ALERT);
+        if (stop == null) {
+            return;
+        }
+        boolean playing = SafeAlertHelper.isSirenPlaying();
+        try {
+            stop.setVisible(playing);
+        } catch (NoSuchMethodError ignored) {
+            // Older preference backport — hide via preference screen when possible.
+        }
+        stop.setEnabled(playing);
+        SafeAlertAdaptiveCardHelper.apply(getPreferenceScreen());
+    }
+
+    private void bindShakeToggle() {
+        SwitchPreferenceCompat shake = findPreference(SafeAlertPreferences.PREF_SHAKE);
+        if (shake == null) {
+            return;
+        }
+        shake.setOnPreferenceChangeListener((preference, newValue) -> {
+            boolean enable = (Boolean) newValue;
+            if (enable && !ensurePermissions()) {
+                return false;
+            }
+            if (!enable) {
+                SafeAlertHelper.stopAlert(requireContext());
+            }
+            // Persist before starting the service so onSensorChanged never reads stale state.
+            SafeAlertPreferences.setShakeEnabled(requireContext(), enable);
+            syncShakeService();
+            updateSetupBanner();
+            updateStopAlertVisibility();
+            updateShakeSensitivityVisibility();
+            return true;
+        });
+    }
+
+    private void bindShakeSensitivity() {
+        SeekBarPreference sensitivity = findPreference(SafeAlertPreferences.PREF_SHAKE_SENSITIVITY);
+        if (sensitivity == null) {
+            return;
+        }
+        updateShakeSensitivitySummary(sensitivity);
+        sensitivity.setOnPreferenceChangeListener((preference, newValue) -> {
+            if (newValue instanceof Integer) {
+                SafeAlertPreferences.setShakeSensitivity(requireContext(), (Integer) newValue);
+            }
+            updateShakeSensitivitySummary(sensitivity);
+            if (SafeAlertPreferences.isShakeEnabled(requireContext())) {
+                ShakeSosService.startMonitoring(requireContext());
+            }
+            return true;
+        });
+        updateShakeSensitivityVisibility();
+    }
+
+    private void updateShakeSensitivitySummary(SeekBarPreference sensitivity) {
+        sensitivity.setSummary(getString(
+                R.string.safealert_shake_sensitivity_summary,
+                SafeAlertPreferences.getShakeSensitivityLabel(requireContext())));
+    }
+
+    private void updateShakeSensitivityVisibility() {
+        SeekBarPreference sensitivity = findPreference(SafeAlertPreferences.PREF_SHAKE_SENSITIVITY);
+        if (sensitivity == null) {
+            return;
+        }
+        boolean shakeEnabled = SafeAlertPreferences.isShakeEnabled(requireContext());
+        sensitivity.setVisible(shakeEnabled);
+        SafeAlertAdaptiveCardHelper.apply(getPreferenceScreen());
+    }
+
+    private void bindSmsToggle() {
+        SwitchPreferenceCompat sms = findPreference(SafeAlertPreferences.PREF_SMS);
+        if (sms == null) {
+            return;
+        }
+        sms.setOnPreferenceChangeListener((preference, newValue) -> {
+            if ((Boolean) newValue && !ensurePermissions()) {
+                return false;
+            }
+            updateSetupBanner();
+            return true;
+        });
+    }
+
+    private void bindCallToggle() {
+        SwitchPreferenceCompat call = findPreference(SafeAlertPreferences.PREF_CALL);
+        if (call == null) {
+            return;
+        }
+        call.setOnPreferenceChangeListener((preference, newValue) -> {
+            if ((Boolean) newValue && !ensurePermissions()) {
+                return false;
+            }
+            bindCallSummary();
+            return true;
+        });
+    }
+
+    private void bindSirenToggle() {
+        SwitchPreferenceCompat siren = findPreference(SafeAlertPreferences.PREF_SIREN);
+        if (siren == null) {
+            return;
+        }
+        siren.setOnPreferenceChangeListener((preference, newValue) -> {
+            if (!(Boolean) newValue) {
+                SafeAlertHelper.stopAlert(requireContext());
+                updateStopAlertVisibility();
+            }
+            return true;
+        });
+    }
+
+    private void bindMapsToggle() {
+        SwitchPreferenceCompat maps = findPreference(SafeAlertPreferences.PREF_GOOGLE_MAPS);
+        if (maps == null) {
+            return;
+        }
+        maps.setOnPreferenceChangeListener((preference, newValue) -> {
+            updateMapsSummary();
+            if ((Boolean) newValue && !LocationLinkHelper.isGoogleMapsInstalled(requireContext())) {
+                Toast.makeText(requireContext(), R.string.safealert_maps_not_installed,
+                        Toast.LENGTH_LONG).show();
+            }
+            return true;
+        });
+    }
+
+    private void bindCallSummary() {
+        SwitchPreferenceCompat call = findPreference(SafeAlertPreferences.PREF_CALL);
+        if (call != null) {
+            call.setSummary(getString(R.string.safealert_call_summary,
+                    SafeAlertPreferences.getEmergencyNumber(requireContext())));
+        }
+    }
+
+    private void bindTestPreference() {
+        Preference test = findPreference("safealert_test");
+        if (test == null) {
+            return;
+        }
+        test.setOnPreferenceClickListener(preference -> {
+            if (SafeAlertHelper.isSirenPlaying()) {
+                SafeAlertHelper.stopAlert(requireContext());
+                updateStopAlertVisibility();
+                Toast.makeText(requireContext(), R.string.safealert_alert_stopped,
+                        Toast.LENGTH_SHORT).show();
+                return true;
+            }
+            if (!EmergencyInfoHostBridge.hasEmergencyContacts(requireContext())) {
+                Toast.makeText(requireContext(), R.string.safealert_setup_incomplete,
+                        Toast.LENGTH_LONG).show();
+                return true;
+            }
+            if (!ensurePermissions()) {
+                return true;
+            }
+            showTestDialog();
+            return true;
+        });
+    }
+
+    private void showTestDialog() {
+        String preview = SafeAlertHelper.buildPreviewMessage(requireContext(), 51.5074, -0.1278);
+        String emergencyNumber = SafeAlertPreferences.getEmergencyNumber(requireContext());
+        AlertDialog dialog = new AlertDialog.Builder(requireContext(), R.style.Theme_SafeAlert_Dialog)
+                .setTitle(R.string.safealert_test_dialog_title)
+                .setMessage(getString(R.string.safealert_test_dialog_message, preview))
+                .setPositiveButton(R.string.safealert_test_send_sms, (d, w) -> {
+                    SafeAlertHelper.triggerTestSms(requireContext());
+                    Toast.makeText(requireContext(), R.string.safealert_test_sms_sent,
+                            Toast.LENGTH_SHORT).show();
+                })
+                .setNeutralButton(R.string.safealert_test_siren, null)
+                .setNegativeButton(getString(R.string.safealert_test_call, emergencyNumber),
+                        (d, w) -> confirmTestCall(emergencyNumber))
+                .create();
+        dialog.setOnShowListener(d -> {
+            if (dialog.getButton(AlertDialog.BUTTON_NEUTRAL) != null) {
+                updateSirenTestButton(dialog.getButton(AlertDialog.BUTTON_NEUTRAL));
+                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+                    if (SafeAlertHelper.isSirenPlaying()) {
+                        SafeAlertHelper.stopAlert(requireContext());
+                        updateStopAlertVisibility();
+                        Toast.makeText(requireContext(), R.string.safealert_alert_stopped,
+                                Toast.LENGTH_SHORT).show();
+                        updateSirenTestButton(dialog.getButton(AlertDialog.BUTTON_NEUTRAL));
+                    } else {
+                        SafeAlertHelper.triggerTestSiren(requireContext());
+                        updateStopAlertVisibility();
+                        updateSirenTestButton(dialog.getButton(AlertDialog.BUTTON_NEUTRAL));
+                    }
+                });
+            }
+        });
+        dialog.show();
+    }
+
+    private void updateSirenTestButton(android.widget.Button button) {
+        button.setText(SafeAlertHelper.isSirenPlaying()
+                ? R.string.safealert_test_stop_siren
+                : R.string.safealert_test_siren);
+    }
+
+    private void confirmTestCall(String emergencyNumber) {
+        new AlertDialog.Builder(requireContext(), R.style.Theme_SafeAlert_Dialog)
+                .setTitle(R.string.safealert_test_title)
+                .setMessage(getString(R.string.safealert_test_call_confirm, emergencyNumber))
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    if (ensurePermissions()) {
+                        SafeAlertHelper.triggerTestCall(requireContext());
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void updateSetupBanner() {
+        Preference banner = findPreference("safealert_setup_banner");
+        if (banner == null) {
+            return;
+        }
+        boolean ready = EmergencyInfoHostBridge.isSetupComplete(requireContext())
+                && hasCorePermissions();
+        banner.setTitle(getString(R.string.safealert_setup_title));
+        banner.setSummary(ready
+                ? getString(R.string.safealert_setup_ready)
+                : getString(R.string.safealert_setup_incomplete));
+        SafeAlertAdaptiveCardHelper.apply(getPreferenceScreen());
+    }
+
+    private void updateMapsSummary() {
+        SwitchPreferenceCompat maps = findPreference(SafeAlertPreferences.PREF_GOOGLE_MAPS);
+        if (maps != null) {
+            maps.setSummary(LocationLinkHelper.getLinkTypeSummary(requireContext()) + "\n"
+                    + LocationLinkHelper.getExampleLinkSummary(requireContext()));
+        }
+    }
+
+    private void syncShakeService() {
+        if (SafeAlertPreferences.isShakeEnabled(requireContext())) {
+            ShakeSosService.startMonitoring(requireContext());
+        } else {
+            ShakeSosService.stopMonitoring(requireContext());
+            SafeAlertHelper.stopAlert(requireContext());
+        }
+    }
+
+    private boolean hasCorePermissions() {
+        if (getActivity() instanceof SafeAlertSettingsActivity) {
+            return ((SafeAlertSettingsActivity) getActivity()).hasCorePermissions();
+        }
+        return false;
+    }
+
+    private boolean ensurePermissions() {
+        if (hasCorePermissions()) {
+            return true;
+        }
+        if (getActivity() instanceof SafeAlertSettingsActivity) {
+            SafeAlertSettingsActivity activity = (SafeAlertSettingsActivity) getActivity();
+            activity.showPermissionRationale();
+            activity.requestNeededPermissionsIfMissing();
+        } else {
+            ActivityCompat.requestPermissions(requireActivity(),
+                    SafeAlertSettingsActivity.requiredPermissions(), REQUEST_PERMISSIONS);
+        }
+        return false;
+    }
+}

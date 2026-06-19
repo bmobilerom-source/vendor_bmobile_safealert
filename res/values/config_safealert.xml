@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="safealert_emergency_number" translatable="false">112</string>
+    <bool name="safealert_use_google_maps_links_default">false</bool>
+    <string name="safealert_shake_threshold" translatable="false">10.2</string>
+    <string name="safealert_google_maps_package" translatable="false">com.google.android.apps.maps</string>
+    <string name="safealert_emergency_contacts_pref_key" translatable="false">emergency_contacts</string>
+</resources>

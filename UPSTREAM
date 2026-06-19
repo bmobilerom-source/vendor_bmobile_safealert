@@ -1,0 +1,3 @@
+SheGuard — https://github.com/Mahmud0808/SheGuard
+Reference commit: master (shake SOS / SMS orchestration patterns, MIT License)
+Adapted for SafeAlert: Firebase and cloud components removed; local-only EU build.

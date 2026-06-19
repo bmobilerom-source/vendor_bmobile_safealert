@@ -1,0 +1,4 @@
+<!-- Merge into frameworks/base/data/etc/com.android.emergency.xml (or device privapp overlay)
+     inside <privapp-permissions package="com.android.emergency"> -->
+        <!-- SafeAlert: SMS location alerts to emergency contacts -->
+        <permission name="android.permission.SEND_SMS"/>

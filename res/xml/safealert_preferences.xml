@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:key="safealert_preferences"
+    android:title="@string/safealert_category_title">
+
+    <com.android.settingslib.widget.IllustrationPreference
+        android:key="safealert_illustration"
+        android:selectable="false"
+        android:order="-1000"
+        app:lottie_rawRes="@raw/safealert_hero" />
+
+    <Preference
+        android:key="safealert_intro"
+        android:title="@string/safealert_intro_title"
+        android:summary="@string/safealert_intro_summary"
+        android:selectable="false"
+        android:order="-100" />
+
+    <Preference
+        android:key="safealert_setup_banner"
+        android:title="@string/safealert_setup_title"
+        android:selectable="false"
+        android:summary="@string/safealert_setup_incomplete"
+        android:order="-90" />
+
+    <Preference
+        android:key="safealert_stop_alert"
+        android:title="@string/safealert_stop_alert_title"
+        android:summary="@string/safealert_stop_alert_summary"
+        android:enabled="false"
+        android:order="-80" />
+
+    <PreferenceCategory
+        android:key="safealert_triggers_category"
+        android:title="@string/safealert_triggers_category"
+        android:order="10">
+
+        <SwitchPreferenceCompat
+            android:key="safealert_shake_enabled"
+            android:title="@string/safealert_shake_title"
+            android:summary="@string/safealert_shake_summary"
+            android:defaultValue="false" />
+
+        <androidx.preference.SeekBarPreference
+            android:key="safealert_shake_sensitivity"
+            android:title="@string/safealert_shake_sensitivity_title"
+            android:summary="@string/safealert_shake_sensitivity_summary"
+            android:defaultValue="70"
+            android:max="100"
+            android:order="15" />
+
+        <SwitchPreferenceCompat
+            android:key="safealert_sms_enabled"
+            android:title="@string/safealert_sms_title"
+            android:summary="@string/safealert_sms_summary"
+            android:defaultValue="false" />
+
+        <SwitchPreferenceCompat
+            android:key="safealert_siren_enabled"
+            android:title="@string/safealert_siren_title"
+            android:summary="@string/safealert_siren_summary"
+            android:defaultValue="false" />
+
+        <SwitchPreferenceCompat
+            android:key="safealert_call_enabled"
+            android:title="@string/safealert_call_title"
+            android:summary="@string/safealert_call_summary_short"
+            android:defaultValue="false" />
+
+        <SwitchPreferenceCompat
+            android:key="safealert_use_google_maps_links"
+            android:title="@string/safealert_maps_title"
+            android:summary="@string/safealert_maps_summary_osm_default"
+            android:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="safealert_actions_category"
+        android:title="@string/safealert_actions_category"
+        android:order="20">
+
+        <Preference
+            android:key="safealert_test"
+            android:title="@string/safealert_test_title"
+            android:summary="@string/safealert_test_summary" />
+    </PreferenceCategory>
+
+    <Preference
+        android:key="safealert_resources"
+        android:title="@string/safealert_resources_entry_title"
+        android:summary="@string/safealert_resources_entry_summary"
+        android:fragment="com.bmobile.safealert.ui.SafeAlertResourcesFragment"
+        android:order="30" />
+</PreferenceScreen>

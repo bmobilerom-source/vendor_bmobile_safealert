@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:key="safealert_resources_screen"
+    android:title="@string/safealert_resources_page_title">
+
+    <com.android.settingslib.widget.IllustrationPreference
+        android:key="safealert_resources_illustration"
+        android:selectable="false"
+        android:order="-1000"
+        app:lottie_rawRes="@raw/safealert_helplines_hero" />
+
+    <Preference
+        android:key="safealert_resources_intro"
+        android:title="@string/safealert_resources_page_title"
+        android:summary="@string/safealert_resources_page_summary"
+        android:selectable="false"
+        android:order="-100" />
+
+    <PreferenceCategory
+        android:key="safealert_resources_helplines_category"
+        android:title="@string/safealert_helplines_list_category"
+        android:order="10">
+
+        <Preference
+            android:key="helpline_112"
+            android:title="@string/safealert_helpline_112_name"
+            android:summary="@string/safealert_helpline_112_desc">
+            <intent
+                android:action="android.intent.action.DIAL"
+                android:data="tel:112" />
+        </Preference>
+
+        <Preference
+            android:key="helpline_116006"
+            android:title="@string/safealert_helpline_116006_name"
+            android:summary="@string/safealert_helpline_116006_desc">
+            <intent
+                android:action="android.intent.action.DIAL"
+                android:data="tel:116006" />
+        </Preference>
+
+        <Preference
+            android:key="helpline_116111"
+            android:title="@string/safealert_helpline_116111_name"
+            android:summary="@string/safealert_helpline_116111_desc">
+            <intent
+                android:action="android.intent.action.DIAL"
+                android:data="tel:116111" />
+        </Preference>
+
+        <Preference
+            android:key="helpline_uk_refuge"
+            android:title="@string/safealert_helpline_uk_refuge_name"
+            android:summary="@string/safealert_helpline_uk_refuge_desc">
+            <intent
+                android:action="android.intent.action.DIAL"
+                android:data="tel:08082000247" />
+        </Preference>
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="safealert_resources_tips_category"
+        android:title="@string/safealert_tips_list_category"
+        android:order="20">
+
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_tip_home" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_tip_public" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_tip_phone" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_tip_emergency" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="safealert_resources_dv_category"
+        android:title="@string/safealert_dv_guide_title"
+        android:summary="@string/safealert_dv_guide_summary"
+        android:order="30">
+
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_dv_intro" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_dv_setup" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_dv_shake" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_dv_sms" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_dv_siren" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_dv_call" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_dv_incident" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_dv_helplines" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_dv_limits" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="safealert_resources_child_category"
+        android:title="@string/safealert_child_guide_title"
+        android:summary="@string/safealert_child_guide_summary"
+        android:order="40">
+
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_child_intro" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_child_shake" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_child_sms" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_child_siren" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_child_112" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_child_rules_ok" />
+        <Preference
+            android:selectable="false"
+            android:summary="@string/safealert_child_rules_not" />
+    </PreferenceCategory>
+
+    <Preference
+        android:key="safealert_footer"
+        android:selectable="false"
+        android:summary="@string/safealert_footer"
+        android:order="1000" />
+</PreferenceScreen>
