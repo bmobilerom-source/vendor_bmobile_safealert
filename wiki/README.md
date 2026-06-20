@@ -30,6 +30,8 @@ SafeAlert is a portable, local-only emergency SOS module integrated into **Emerg
 | Porting | [PORTING.md](PORTING.md) |
 | Host hooks | [../hooks/HOST_INTEGRATION.md](../hooks/HOST_INTEGRATION.md) |
 | Verification | [../hooks/VERIFICATION.md](../hooks/VERIFICATION.md) |
+| ADB test matrix | [ADB_TEST_MATRIX.md](ADB_TEST_MATRIX.md) |
+| Test run archive | [test-results/](test-results/) |
 | Multi-repo commits | [../COMMITS.md](../COMMITS.md) |
 
 ## Attribution

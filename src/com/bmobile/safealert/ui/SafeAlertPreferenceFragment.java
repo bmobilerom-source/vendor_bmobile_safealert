@@ -3,6 +3,7 @@ package com.bmobile.safealert.ui;
 import android.app.AlertDialog;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.View;
 import android.widget.Toast;
 
@@ -24,6 +25,9 @@ import com.bmobile.safealert.service.ShakeSosService;
 public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
     private static final int REQUEST_PERMISSIONS = 1001;
     private static final String PREF_STOP_ALERT = "safealert_stop_alert";
+    private static final long SHAKE_SYNC_DEBOUNCE_MS = 400;
+
+    private long mLastShakeSyncElapsed;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -147,7 +151,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
             }
             updateShakeSensitivitySummary(sensitivity);
             if (SafeAlertPreferences.isShakeEnabled(requireContext())) {
-                ShakeSosService.startMonitoring(requireContext());
+                ShakeSosService.reloadSettings(requireContext());
             }
             return true;
         });
@@ -339,6 +343,11 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
     }
 
     private void syncShakeService() {
+        final long now = SystemClock.elapsedRealtime();
+        if (now - mLastShakeSyncElapsed < SHAKE_SYNC_DEBOUNCE_MS) {
+            return;
+        }
+        mLastShakeSyncElapsed = now;
         if (SafeAlertPreferences.isShakeEnabled(requireContext())) {
             ShakeSosService.startMonitoring(requireContext());
         } else {

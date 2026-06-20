@@ -28,6 +28,7 @@ public class ShakeSosService extends Service implements SensorEventListener {
     private static final String CHANNEL_ID = "safealert_monitoring";
     private static final String ACTION_START = "com.bmobile.safealert.action.START_MONITORING";
     private static final String ACTION_STOP = "com.bmobile.safealert.action.STOP_MONITORING";
+    private static final String ACTION_RELOAD = "com.bmobile.safealert.action.RELOAD_SETTINGS";
 
     /** SheGuard: 1000 ms between shake evaluations. */
     private static final long MIN_TIME_BETWEEN_SHAKES_MS = 1000;
@@ -39,6 +40,7 @@ public class ShakeSosService extends Service implements SensorEventListener {
     private long mLastSosActivationMs;
     private float mThreshold;
     private int mEventLogCounter;
+    private boolean mAccelerometerRegistered;
 
     public static void startMonitoring(Context context) {
         if (!SafeAlertPreferences.isShakeEnabled(context)) {
@@ -57,9 +59,18 @@ public class ShakeSosService extends Service implements SensorEventListener {
         context.startService(intent);
     }
 
-    /** Re-apply threshold and ensure the listener is registered. */
+    /** Re-apply threshold without redundant foreground/sensor setup when already monitoring. */
     public static void reloadSettings(Context context) {
-        startMonitoring(context);
+        if (!SafeAlertPreferences.isShakeEnabled(context)) {
+            stopMonitoring(context);
+            return;
+        }
+        Intent intent = buildIntent(context, ACTION_RELOAD);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            context.startForegroundService(intent);
+        } else {
+            context.startService(intent);
+        }
     }
 
     private static Intent buildIntent(Context context, String action) {
@@ -93,8 +104,17 @@ public class ShakeSosService extends Service implements SensorEventListener {
             return START_NOT_STICKY;
         }
 
-        ensureForeground();
         reloadThreshold();
+        if (ACTION_RELOAD.equals(action) && mAccelerometerRegistered) {
+            return START_STICKY;
+        }
+        if (mAccelerometerRegistered) {
+            ensureForeground();
+            Log.d(TAG, "Shake monitor already active (threshold=" + mThreshold + ")");
+            return START_STICKY;
+        }
+
+        ensureForeground();
         registerAccelerometer();
         Log.i(TAG, "Shake monitor active (threshold=" + mThreshold + ")");
         return START_STICKY;
@@ -119,7 +139,6 @@ public class ShakeSosService extends Service implements SensorEventListener {
             return;
         }
 
-        reloadThreshold();
         long now = SystemClock.elapsedRealtime();
         if (now - mLastShakeMs <= MIN_TIME_BETWEEN_SHAKES_MS) {
             return;
@@ -172,8 +191,10 @@ public class ShakeSosService extends Service implements SensorEventListener {
         if (accelerometer != null) {
             mSensorManager.registerListener(
                     this, accelerometer, SensorManager.SENSOR_DELAY_GAME);
+            mAccelerometerRegistered = true;
             Log.d(TAG, "Accelerometer listener registered");
         } else {
+            mAccelerometerRegistered = false;
             Log.w(TAG, "No accelerometer — shake SOS unavailable");
         }
     }
@@ -182,6 +203,7 @@ public class ShakeSosService extends Service implements SensorEventListener {
         if (mSensorManager != null) {
             mSensorManager.unregisterListener(this);
         }
+        mAccelerometerRegistered = false;
     }
 
     private void ensureForeground() {
