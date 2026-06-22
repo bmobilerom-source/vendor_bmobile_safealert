@@ -94,10 +94,11 @@ public final class SafeAlertLocationFetcher {
                 return;
             }
             cancel.cancel();
-            Location fallback = getBestLastKnown(lm, MAX_STALE_AGE_MS);
-            if (fallback == null) {
-                fallback = getWarmCache();
+            Location cached = getBestLastKnown(lm, MAX_STALE_AGE_MS);
+            if (cached == null) {
+                cached = getWarmCache();
             }
+            final Location fallback = cached;
             if (isValidLocation(fallback)) {
                 Log.i(TAG, "Timeout — using stale " + fallback.getProvider()
                         + " age=" + (System.currentTimeMillis() - fallback.getTime()) + "ms");
