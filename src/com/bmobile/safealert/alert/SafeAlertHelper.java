@@ -5,15 +5,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
-import android.location.LocationListener;
-import android.location.LocationManager;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Handler;
-import android.os.Looper;
 import android.telecom.TelecomManager;
 import android.telephony.SmsManager;
 import android.util.Log;
@@ -24,6 +20,7 @@ import com.bmobile.safealert.R;
 import com.bmobile.safealert.host.EmergencyInfoHostBridge;
 import com.bmobile.safealert.host.EmergencyInfoHostBridge.EmergencyContact;
 import com.bmobile.safealert.location.LocationLinkHelper;
+import com.bmobile.safealert.location.SafeAlertLocationFetcher;
 import com.bmobile.safealert.prefs.SafeAlertPreferences;
 import com.bmobile.safealert.service.ShakeSosService;
 
@@ -35,9 +32,6 @@ import java.util.List;
  */
 public final class SafeAlertHelper {
     private static final String TAG = "SafeAlertHelper";
-    private static final long LOCATION_TIMEOUT_MS = 15000;
-    /** SheGuard waits for 3 location updates before sending SMS. */
-    private static final int MIN_LOCATION_FIXES = 3;
 
     private static MediaPlayer sSirenPlayer;
 
@@ -135,61 +129,15 @@ public final class SafeAlertHelper {
             Log.w(TAG, "No emergency contacts configured");
             return;
         }
-        if (!hasLocationPermission(context)) {
-            sendSmsToContacts(context, contacts, null);
-            return;
-        }
-
-        LocationManager lm = context.getSystemService(LocationManager.class);
-        if (lm == null) {
-            sendSmsToContacts(context, contacts, null);
-            return;
-        }
-
-        Location cached = getBestLastKnownLocation(lm);
-        if (cached != null && isRecent(cached)) {
-            sendSmsToContacts(context, contacts, cached);
-            return;
-        }
-
-        Handler handler = new Handler(Looper.getMainLooper());
-        final int[] fixCount = {0};
-        final boolean[] sent = {false};
-        LocationListener listener = new LocationListener() {
-            @Override
-            public void onLocationChanged(Location location) {
-                if (location == null || sent[0]) {
-                    return;
-                }
-                fixCount[0]++;
-                if (fixCount[0] < MIN_LOCATION_FIXES) {
-                    return;
-                }
-                sent[0] = true;
-                lm.removeUpdates(this);
-                handler.removeCallbacksAndMessages(null);
-                sendSmsToContacts(context, contacts, location);
+        Context app = context.getApplicationContext();
+        SafeAlertLocationFetcher.fetchAsync(app, (location, source) -> {
+            if (location != null) {
+                Log.i(TAG, "SMS location acquired via " + source);
+            } else {
+                Log.w(TAG, "SMS sending without location — no fix from providers");
             }
-        };
-
-        Runnable timeout = () -> {
-            if (sent[0]) {
-                return;
-            }
-            sent[0] = true;
-            lm.removeUpdates(listener);
-            Location fallback = getBestLastKnownLocation(lm);
-            sendSmsToContacts(context, contacts, fallback);
-        };
-
-        try {
-            requestProviderUpdates(lm, LocationManager.NETWORK_PROVIDER, listener);
-            requestProviderUpdates(lm, LocationManager.GPS_PROVIDER, listener);
-            handler.postDelayed(timeout, LOCATION_TIMEOUT_MS);
-        } catch (SecurityException e) {
-            Log.w(TAG, "Location permission missing", e);
-            sendSmsToContacts(context, contacts, null);
-        }
+            sendSmsToContacts(app, contacts, location);
+        });
     }
 
     private static void sendSmsToContacts(Context context, List<EmergencyContact> contacts,
@@ -208,34 +156,6 @@ public final class SafeAlertHelper {
                 Log.w(TAG, "SMS failed for " + contact.phoneNumber, e);
             }
         }
-    }
-
-    private static void requestProviderUpdates(LocationManager lm, String provider,
-            LocationListener listener) {
-        if (lm.isProviderEnabled(provider)) {
-            lm.requestLocationUpdates(provider, 0, 0, listener, Looper.getMainLooper());
-        }
-    }
-
-    private static Location getBestLastKnownLocation(LocationManager lm) {
-        Location best = null;
-        for (String provider : new String[]{
-                LocationManager.GPS_PROVIDER,
-                LocationManager.NETWORK_PROVIDER,
-                LocationManager.PASSIVE_PROVIDER}) {
-            try {
-                Location location = lm.getLastKnownLocation(provider);
-                if (location != null && (best == null || location.getTime() > best.getTime())) {
-                    best = location;
-                }
-            } catch (SecurityException ignored) {
-            }
-        }
-        return best;
-    }
-
-    private static boolean isRecent(Location location) {
-        return System.currentTimeMillis() - location.getTime() < 5 * 60 * 1000;
     }
 
     private static boolean dialEmergency(Context context) {
@@ -321,10 +241,5 @@ public final class SafeAlertHelper {
     private static boolean hasPermission(Context context, String permission) {
         return ContextCompat.checkSelfPermission(context, permission)
                 == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private static boolean hasLocationPermission(Context context) {
-        return hasPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
-                || hasPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION);
     }
 }

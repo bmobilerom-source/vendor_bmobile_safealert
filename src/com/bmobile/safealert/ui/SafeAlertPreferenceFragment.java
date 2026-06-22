@@ -19,6 +19,7 @@ import com.bmobile.safealert.R;
 import com.bmobile.safealert.alert.SafeAlertHelper;
 import com.bmobile.safealert.host.EmergencyInfoHostBridge;
 import com.bmobile.safealert.location.LocationLinkHelper;
+import com.bmobile.safealert.location.SafeAlertLocationFetcher;
 import com.bmobile.safealert.prefs.SafeAlertPreferences;
 import com.bmobile.safealert.service.ShakeSosService;
 
@@ -328,9 +329,14 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
         boolean ready = EmergencyInfoHostBridge.isSetupComplete(requireContext())
                 && hasCorePermissions();
         banner.setTitle(getString(R.string.safealert_setup_title));
-        banner.setSummary(ready
-                ? getString(R.string.safealert_setup_ready)
-                : getString(R.string.safealert_setup_incomplete));
+        if (!ready) {
+            banner.setSummary(getString(R.string.safealert_setup_incomplete));
+        } else if (SafeAlertPreferences.isSmsEnabled(requireContext())
+                && !SafeAlertLocationFetcher.hasCachedOrRecentFix(requireContext())) {
+            banner.setSummary(getString(R.string.safealert_setup_location_warning));
+        } else {
+            banner.setSummary(getString(R.string.safealert_setup_ready));
+        }
         SafeAlertAdaptiveCardHelper.apply(getPreferenceScreen());
     }
 

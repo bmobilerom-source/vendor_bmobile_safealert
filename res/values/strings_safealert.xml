@@ -15,6 +15,7 @@
 
     <string name="safealert_setup_ready">All set — emergency contacts and permissions are configured</string>
     <string name="safealert_setup_incomplete">Add emergency contacts in Emergency information, then grant permissions here</string>
+    <string name="safealert_setup_location_warning">SMS location needs a GPS or network fix — enable Location in Settings, go outdoors briefly, or configure microG UnifiedNlp if you use microG</string>
 
     <string name="safealert_shake_title">Use shake SOS</string>
     <string name="safealert_shake_summary">Shake your phone firmly to trigger an alert</string>

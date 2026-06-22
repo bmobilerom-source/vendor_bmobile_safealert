@@ -12,6 +12,9 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.SystemClock;
@@ -19,11 +22,12 @@ import android.util.Log;
 
 import com.bmobile.safealert.R;
 import com.bmobile.safealert.alert.SafeAlertHelper;
+import com.bmobile.safealert.location.SafeAlertLocationFetcher;
 import com.bmobile.safealert.prefs.SafeAlertPreferences;
 import com.bmobile.safealert.ui.SafeAlertSettingsActivity;
 
 /** Foreground shake monitor — detection logic adapted from SheGuard (MIT). */
-public class ShakeSosService extends Service implements SensorEventListener {
+public class ShakeSosService extends Service implements SensorEventListener, LocationListener {
     private static final String TAG = "ShakeSosService";
     private static final String CHANNEL_ID = "safealert_monitoring";
     private static final String ACTION_START = "com.bmobile.safealert.action.START_MONITORING";
@@ -41,6 +45,8 @@ public class ShakeSosService extends Service implements SensorEventListener {
     private float mThreshold;
     private int mEventLogCounter;
     private boolean mAccelerometerRegistered;
+    private boolean mLocationWarmRegistered;
+    private LocationManager mLocationManager;
 
     public static void startMonitoring(Context context) {
         if (!SafeAlertPreferences.isShakeEnabled(context)) {
@@ -116,6 +122,7 @@ public class ShakeSosService extends Service implements SensorEventListener {
 
         ensureForeground();
         registerAccelerometer();
+        registerLocationWarmup();
         Log.i(TAG, "Shake monitor active (threshold=" + mThreshold + ")");
         return START_STICKY;
     }
@@ -123,6 +130,7 @@ public class ShakeSosService extends Service implements SensorEventListener {
     @Override
     public void onDestroy() {
         unregisterAccelerometer();
+        unregisterLocationWarmup();
         SafeAlertHelper.stopSiren(this);
         SafeAlertHelper.resetSosSession();
         super.onDestroy();
@@ -210,8 +218,53 @@ public class ShakeSosService extends Service implements SensorEventListener {
         startForeground(1, buildNotification());
     }
 
+    @Override
+    public void onLocationChanged(Location location) {
+        SafeAlertLocationFetcher.updateWarmCache(location);
+    }
+
+    @Override
+    public void onProviderDisabled(String provider) {
+        Log.d(TAG, "Location provider disabled: " + provider);
+    }
+
+    @Override
+    public void onProviderEnabled(String provider) {
+    }
+
+    private void registerLocationWarmup() {
+        if (!SafeAlertPreferences.isSmsEnabled(this) || mLocationWarmRegistered) {
+            return;
+        }
+        mLocationManager = getSystemService(LocationManager.class);
+        if (mLocationManager == null) {
+            return;
+        }
+        try {
+            if (mLocationManager.isProviderEnabled(LocationManager.PASSIVE_PROVIDER)) {
+                mLocationManager.requestLocationUpdates(
+                        LocationManager.PASSIVE_PROVIDER, 0, 0, this);
+                mLocationWarmRegistered = true;
+                Log.d(TAG, "Passive location warm-up registered");
+            }
+        } catch (SecurityException e) {
+            Log.w(TAG, "Cannot register passive location warm-up", e);
+        }
+    }
+
+    private void unregisterLocationWarmup() {
+        if (mLocationManager != null && mLocationWarmRegistered) {
+            try {
+                mLocationManager.removeUpdates(this);
+            } catch (SecurityException ignored) {
+            }
+        }
+        mLocationWarmRegistered = false;
+    }
+
     private void shutdown() {
         unregisterAccelerometer();
+        unregisterLocationWarmup();
         stopForeground(STOP_FOREGROUND_REMOVE);
         SafeAlertHelper.stopSiren(this);
         SafeAlertHelper.resetSosSession();

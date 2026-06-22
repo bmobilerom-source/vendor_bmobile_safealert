@@ -82,17 +82,35 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
         if (fragment != null) {
             fragment.onRequestPermissionsResult(requestCode, permissions, grantResults);
         }
+        if (hasCorePermissions()) {
+            requestBackgroundLocationIfNeeded();
+        }
     }
 
     void requestNeededPermissionsIfMissing() {
         if (hasCorePermissions()) {
+            requestBackgroundLocationIfNeeded();
             return;
         }
-        ActivityCompat.requestPermissions(this, requiredPermissions(), REQUEST_PERMISSIONS);
+        ActivityCompat.requestPermissions(this, requiredCorePermissions(), REQUEST_PERMISSIONS);
+    }
+
+    private void requestBackgroundLocationIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this,
+                Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                == PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        ActivityCompat.requestPermissions(this,
+                new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION},
+                REQUEST_PERMISSIONS);
     }
 
     boolean hasCorePermissions() {
-        for (String permission : requiredPermissions()) {
+        for (String permission : requiredCorePermissions()) {
             if (ContextCompat.checkSelfPermission(this, permission)
                     != PackageManager.PERMISSION_GRANTED) {
                 return false;
@@ -101,7 +119,7 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
         return true;
     }
 
-    static String[] requiredPermissions() {
+    static String[] requiredCorePermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             return new String[]{
                     Manifest.permission.SEND_SMS,
@@ -117,6 +135,10 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
                 Manifest.permission.READ_CONTACTS,
                 Manifest.permission.ACCESS_FINE_LOCATION,
         };
+    }
+
+    static String[] requiredPermissions() {
+        return requiredCorePermissions();
     }
 
     void showPermissionRationale() {
