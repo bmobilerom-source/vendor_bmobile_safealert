@@ -126,11 +126,10 @@ public final class SafeAlertLocationFetcher {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
-                LocationRequest request = new LocationRequest.Builder(
-                        LocationRequest.QUALITY_HIGH_ACCURACY, 500L)
+                LocationRequest request = new LocationRequest.Builder(500L)
+                        .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
                         .setMaxUpdates(1)
                         .setDurationMillis(TIMEOUT_MS)
-                        .setWaitForAccurateLocation(false)
                         .setMinUpdateIntervalMillis(0)
                         .build();
                 lm.requestLocationUpdates(request, executor, new LocationListener() {
