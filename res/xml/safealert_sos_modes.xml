@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:key="safealert_sos_mode_screen"
+    android:title="@string/safealert_sos_mode_page_title">
+
+    <Preference
+        android:key="safealert_sos_mode_intro"
+        android:title="@string/safealert_sos_mode_page_title"
+        android:summary="@string/safealert_sos_mode_page_summary"
+        android:selectable="false"
+        android:order="-100" />
+
+    <PreferenceCategory
+        android:key="safealert_sos_mode_category"
+        android:title="@string/safealert_sos_mode_page_title"
+        android:order="10">
+
+        <Preference
+            android:key="safealert_mode_off"
+            android:title="@string/safealert_mode_off_title"
+            android:summary="@string/safealert_mode_off_summary" />
+
+        <Preference
+            android:key="safealert_mode_sms"
+            android:title="@string/safealert_mode_sms_title"
+            android:summary="@string/safealert_mode_sms_summary" />
+
+        <Preference
+            android:key="safealert_mode_full"
+            android:title="@string/safealert_mode_full_title"
+            android:summary="@string/safealert_mode_full_summary" />
+    </PreferenceCategory>
+</PreferenceScreen>

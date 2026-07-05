@@ -14,6 +14,13 @@ public final class SafeAlertPreferences {
     public static final String PREF_SIREN = "safealert_siren_enabled";
     public static final String PREF_CALL = "safealert_call_enabled";
     public static final String PREF_GOOGLE_MAPS = "safealert_use_google_maps_links";
+    public static final String PREF_SOS_MODE = "safealert_sos_mode";
+
+    public static final String SOS_MODE_FULL = "full";
+    public static final String SOS_MODE_SIREN = "siren";
+    public static final String SOS_MODE_SMS = "sms";
+    public static final String SOS_MODE_OFF = "off";
+    public static final String SOS_MODE_CUSTOM = "custom";
 
     /** Acceleration threshold bounds (m/s² above gravity). Lower = easier to trigger. */
     private static final float THRESHOLD_MIN = 4.0f;
@@ -64,6 +71,77 @@ public final class SafeAlertPreferences {
     public static void setShakeSensitivity(Context context, int sensitivity) {
         int clamped = Math.max(0, Math.min(100, sensitivity));
         prefs(context).edit().putInt(PREF_SHAKE_SENSITIVITY, clamped).commit();
+    }
+
+    /** Applies a preset locally (SharedPreferences only). */
+    public static void applySosModeLocal(Context context, String mode) {
+        SharedPreferences.Editor editor = prefs(context).edit();
+        editor.putString(PREF_SOS_MODE, mode);
+        editor.putBoolean(PREF_SHAKE, true);
+        if (SOS_MODE_FULL.equals(mode)) {
+            editor.putBoolean(PREF_SMS, true);
+            editor.putBoolean(PREF_SIREN, true);
+        } else if (SOS_MODE_SIREN.equals(mode)) {
+            editor.putBoolean(PREF_SMS, false);
+            editor.putBoolean(PREF_SIREN, true);
+        } else if (SOS_MODE_SMS.equals(mode)) {
+            editor.putBoolean(PREF_SMS, true);
+            editor.putBoolean(PREF_SIREN, false);
+        }
+        editor.commit();
+    }
+
+    /** Applies a preset and syncs LineageSettings.Secure for QS / cross-process consumers. */
+    public static void applySosMode(Context context, String mode) {
+        SafeAlertModeController.setMode(context, SafeAlertModeController.qsModeFromString(mode));
+    }
+
+    public static void applyOffMode(Context context) {
+        prefs(context).edit()
+                .putString(PREF_SOS_MODE, SOS_MODE_OFF)
+                .putBoolean(PREF_SHAKE, false)
+                .putBoolean(PREF_SMS, false)
+                .putBoolean(PREF_SIREN, false)
+                .commit();
+    }
+
+    public static String inferSosMode(Context context) {
+        if (!isShakeEnabled(context)) {
+            return SOS_MODE_OFF;
+        }
+        boolean sms = isSmsEnabled(context);
+        boolean siren = isSirenEnabled(context);
+        if (sms && siren) {
+            return SOS_MODE_FULL;
+        }
+        if (!sms && siren) {
+            return SOS_MODE_SIREN;
+        }
+        if (sms) {
+            return SOS_MODE_SMS;
+        }
+        return SOS_MODE_CUSTOM;
+    }
+
+    public static void syncSosModeFromToggles(Context context) {
+        String mode = inferSosMode(context);
+        prefs(context).edit().putString(PREF_SOS_MODE, mode).apply();
+        // Keep QS icon in sync without overwriting toggles (setMode is for SOS page / QS only).
+        SafeAlertModeController.mirrorInferredPresetToSecure(context);
+    }
+
+    public static String getSosModeLabel(Context context) {
+        String mode = inferSosMode(context);
+        if (SOS_MODE_OFF.equals(mode) || !isShakeEnabled(context)) {
+            return context.getString(R.string.safealert_mode_off_title);
+        }
+        if (SOS_MODE_FULL.equals(mode)) {
+            return context.getString(R.string.safealert_mode_full_title);
+        }
+        if (SOS_MODE_SMS.equals(mode)) {
+            return context.getString(R.string.safealert_mode_sms_title);
+        }
+        return context.getString(R.string.safealert_mode_custom_title);
     }
 
     public static float getShakeThreshold(Context context) {

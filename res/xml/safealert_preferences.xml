@@ -31,6 +31,13 @@
         android:enabled="false"
         android:order="-80" />
 
+    <Preference
+        android:key="safealert_sos_mode"
+        android:title="@string/safealert_sos_mode_entry_title"
+        android:summary="@string/safealert_sos_mode_entry_summary"
+        android:fragment="com.bmobile.safealert.ui.SafeAlertSosModeFragment"
+        android:order="0" />
+
     <PreferenceCategory
         android:key="safealert_triggers_category"
         android:title="@string/safealert_triggers_category"

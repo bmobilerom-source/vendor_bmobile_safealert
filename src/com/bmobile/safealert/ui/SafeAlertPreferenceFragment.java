@@ -20,21 +20,27 @@ import com.bmobile.safealert.alert.SafeAlertHelper;
 import com.bmobile.safealert.host.EmergencyInfoHostBridge;
 import com.bmobile.safealert.location.LocationLinkHelper;
 import com.bmobile.safealert.location.SafeAlertLocationFetcher;
+import com.bmobile.safealert.prefs.SafeAlertModeContentObserver;
+import com.bmobile.safealert.prefs.SafeAlertModeController;
+import com.bmobile.safealert.prefs.SafeAlertModeUiListener;
 import com.bmobile.safealert.prefs.SafeAlertPreferences;
 import com.bmobile.safealert.service.ShakeSosService;
 
-public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
-    private static final int REQUEST_PERMISSIONS = 1001;
+public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
+        implements SafeAlertModeUiListener {
     private static final String PREF_STOP_ALERT = "safealert_stop_alert";
     private static final long SHAKE_SYNC_DEBOUNCE_MS = 400;
 
     private long mLastShakeSyncElapsed;
+    private boolean mPendingShakeEnable;
+    private boolean mHasPendingShakeEnable;
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.safealert_preferences, rootKey);
         bindStopAlertPreference();
         updateSetupBanner();
+        updateSosModeEntry();
         updateMapsSummary();
         updateStopAlertVisibility();
         bindShakeToggle();
@@ -57,24 +63,46 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
     @Override
     public void onResume() {
         super.onResume();
+        SafeAlertModeController.syncFromSecureSetting(requireContext());
+        SafeAlertModeContentObserver.addUiListener(this);
+        refreshAllFromPrefs();
+    }
+
+    @Override
+    public void onPause() {
+        SafeAlertModeContentObserver.removeUiListener(this);
+        super.onPause();
+    }
+
+    @Override
+    public void onSafeAlertModeChanged() {
+        if (getActivity() == null) {
+            return;
+        }
+        requireActivity().runOnUiThread(this::refreshAllFromPrefs);
+    }
+
+    private void refreshAllFromPrefs() {
         updateSetupBanner();
+        updateSosModeEntry();
+        refreshTriggerTogglesFromPrefs();
         updateMapsSummary();
         updateStopAlertVisibility();
         updateShakeSensitivityVisibility();
         syncShakeService();
-        if (getActivity() instanceof SafeAlertSettingsActivity) {
-            SafeAlertSettingsActivity activity = (SafeAlertSettingsActivity) getActivity();
-            if (!activity.hasCorePermissions()) {
-                activity.requestNeededPermissionsIfMissing();
-            }
-        }
     }
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions,
             int[] grantResults) {
-        if (requestCode != REQUEST_PERMISSIONS) {
+        if (requestCode != SafeAlertSettingsActivity.REQUEST_CORE_PERMISSIONS) {
             return;
+        }
+        if (mHasPendingShakeEnable && hasCorePermissions()) {
+            SafeAlertPreferences.setShakeEnabled(requireContext(), mPendingShakeEnable);
+            SafeAlertPreferences.syncSosModeFromToggles(requireContext());
+            mHasPendingShakeEnable = false;
+            refreshTriggerTogglesFromPrefs();
         }
         updateSetupBanner();
         syncShakeService();
@@ -124,16 +152,22 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
         }
         shake.setOnPreferenceChangeListener((preference, newValue) -> {
             boolean enable = (Boolean) newValue;
-            if (enable && !ensurePermissions()) {
+            if (enable && !hasCorePermissions()) {
+                mPendingShakeEnable = true;
+                mHasPendingShakeEnable = true;
+                if (!ensurePermissions()) {
+                    mHasPendingShakeEnable = false;
+                }
                 return false;
             }
             if (!enable) {
                 SafeAlertHelper.stopAlert(requireContext());
             }
-            // Persist before starting the service so onSensorChanged never reads stale state.
             SafeAlertPreferences.setShakeEnabled(requireContext(), enable);
-            syncShakeService();
+            SafeAlertPreferences.syncSosModeFromToggles(requireContext());
+            SafeAlertModeController.applyModeEffects(requireContext());
             updateSetupBanner();
+            updateSosModeEntry();
             updateStopAlertVisibility();
             updateShakeSensitivityVisibility();
             return true;
@@ -184,7 +218,10 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
             if ((Boolean) newValue && !ensurePermissions()) {
                 return false;
             }
+            SafeAlertPreferences.syncSosModeFromToggles(requireContext());
+            SafeAlertModeController.applyModeEffects(requireContext());
             updateSetupBanner();
+            updateSosModeEntry();
             return true;
         });
     }
@@ -213,6 +250,9 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
                 SafeAlertHelper.stopAlert(requireContext());
                 updateStopAlertVisibility();
             }
+            SafeAlertPreferences.syncSosModeFromToggles(requireContext());
+            SafeAlertModeController.applyModeEffects(requireContext());
+            updateSosModeEntry();
             return true;
         });
     }
@@ -348,6 +388,34 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
         }
     }
 
+    private void updateSosModeEntry() {
+        Preference entry = findPreference("safealert_sos_mode");
+        if (entry == null) {
+            return;
+        }
+        entry.setSummary(getString(R.string.safealert_sos_mode_entry_summary,
+                SafeAlertPreferences.getSosModeLabel(requireContext())));
+    }
+
+    private void refreshTriggerTogglesFromPrefs() {
+        setSwitchChecked(SafeAlertPreferences.PREF_SHAKE,
+                SafeAlertPreferences.isShakeEnabled(requireContext()));
+        setSwitchChecked(SafeAlertPreferences.PREF_SMS,
+                SafeAlertPreferences.isSmsEnabled(requireContext()));
+        setSwitchChecked(SafeAlertPreferences.PREF_SIREN,
+                SafeAlertPreferences.isSirenEnabled(requireContext()));
+        setSwitchChecked(SafeAlertPreferences.PREF_CALL,
+                SafeAlertPreferences.isCallEnabled(requireContext()));
+        updateShakeSensitivityVisibility();
+    }
+
+    private void setSwitchChecked(String key, boolean checked) {
+        SwitchPreferenceCompat toggle = findPreference(key);
+        if (toggle != null) {
+            toggle.setChecked(checked);
+        }
+    }
+
     private void syncShakeService() {
         final long now = SystemClock.elapsedRealtime();
         if (now - mLastShakeSyncElapsed < SHAKE_SYNC_DEBOUNCE_MS) {
@@ -379,7 +447,8 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat {
             activity.requestNeededPermissionsIfMissing();
         } else {
             ActivityCompat.requestPermissions(requireActivity(),
-                    SafeAlertSettingsActivity.requiredPermissions(), REQUEST_PERMISSIONS);
+                    SafeAlertSettingsActivity.requiredPermissions(),
+                    SafeAlertSettingsActivity.REQUEST_CORE_PERMISSIONS);
         }
         return false;
     }

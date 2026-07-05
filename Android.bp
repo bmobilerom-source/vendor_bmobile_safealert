@@ -16,5 +16,6 @@ android_library {
         "androidx.coordinatorlayout_coordinatorlayout",
         "com.google.android.material_material",
         "SettingsLibIllustrationPreference",
+        "org.lineageos.platform.internal",
     ],
 }

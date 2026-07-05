@@ -1,5 +1,6 @@
 package com.bmobile.safealert.service;
 
+import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -8,6 +9,7 @@ import android.app.Service;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ServiceInfo;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -20,9 +22,13 @@ import android.os.IBinder;
 import android.os.SystemClock;
 import android.util.Log;
 
+import androidx.core.app.ServiceCompat;
+import androidx.core.content.ContextCompat;
+
 import com.bmobile.safealert.R;
 import com.bmobile.safealert.alert.SafeAlertHelper;
 import com.bmobile.safealert.location.SafeAlertLocationFetcher;
+import com.bmobile.safealert.prefs.SafeAlertModeContentObserver;
 import com.bmobile.safealert.prefs.SafeAlertPreferences;
 import com.bmobile.safealert.ui.SafeAlertSettingsActivity;
 
@@ -93,6 +99,7 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
         mSensorManager = getSystemService(SensorManager.class);
         reloadThreshold();
         createNotificationChannel();
+        SafeAlertModeContentObserver.ensureObserving(this);
     }
 
     @Override
@@ -115,12 +122,16 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
             return START_STICKY;
         }
         if (mAccelerometerRegistered) {
-            ensureForeground();
+            if (!ensureForeground()) {
+                return START_NOT_STICKY;
+            }
             Log.d(TAG, "Shake monitor already active (threshold=" + mThreshold + ")");
             return START_STICKY;
         }
 
-        ensureForeground();
+        if (!ensureForeground()) {
+            return START_NOT_STICKY;
+        }
         registerAccelerometer();
         registerLocationWarmup();
         Log.i(TAG, "Shake monitor active (threshold=" + mThreshold + ")");
@@ -177,8 +188,9 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
                 + ") — activating SOS");
         SafeAlertHelper.triggerSos(this);
         // Call/SMS/siren can background the process — re-assert foreground monitoring.
-        ensureForeground();
-        registerAccelerometer();
+        if (ensureForeground()) {
+            registerAccelerometer();
+        }
     }
 
     @Override
@@ -214,8 +226,46 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
         mAccelerometerRegistered = false;
     }
 
-    private void ensureForeground() {
-        startForeground(1, buildNotification());
+    /**
+     * Uses {@code specialUse} only until location runtime permission is granted.
+     * Declaring {@code location} in the manifest without granted ACCESS_FINE/COARSE
+     * crashes the whole EmergencyInfo process on startForeground().
+     */
+    private boolean ensureForeground() {
+        try {
+            Notification notification = buildNotification();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ServiceCompat.startForeground(
+                        this, 1, notification, resolveForegroundServiceType());
+            } else {
+                startForeground(1, notification);
+            }
+            return true;
+        } catch (SecurityException e) {
+            Log.e(TAG, "Cannot start shake monitor foreground service — check permissions",
+                    e);
+            shutdown();
+            return false;
+        }
+    }
+
+    private int resolveForegroundServiceType() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return 0;
+        }
+        int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
+        if (SafeAlertPreferences.isSmsEnabled(this) && hasLocationPermission()) {
+            type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
+        }
+        return type;
+    }
+
+    private boolean hasLocationPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this,
+                        Manifest.permission.ACCESS_COARSE_LOCATION)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED;
     }
 
     @Override
@@ -233,7 +283,8 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
     }
 
     private void registerLocationWarmup() {
-        if (!SafeAlertPreferences.isSmsEnabled(this) || mLocationWarmRegistered) {
+        if (!SafeAlertPreferences.isSmsEnabled(this) || mLocationWarmRegistered
+                || !hasLocationPermission()) {
             return;
         }
         mLocationManager = getSystemService(LocationManager.class);

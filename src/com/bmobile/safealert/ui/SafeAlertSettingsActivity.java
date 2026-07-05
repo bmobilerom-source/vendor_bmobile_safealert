@@ -2,6 +2,8 @@ package com.bmobile.safealert.ui;
 
 import android.Manifest;
 import android.app.AlertDialog;
+import android.content.ComponentName;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,11 +18,26 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
 import com.bmobile.safealert.R;
+import com.bmobile.safealert.prefs.SafeAlertModeContentObserver;
+import com.bmobile.safealert.prefs.SafeAlertModeController;
 
 public class SafeAlertSettingsActivity extends AppCompatActivity
         implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
     public static final String ACTION_OPEN_SETTINGS = "com.bmobile.safealert.OPEN_SETTINGS";
-    private static final int REQUEST_PERMISSIONS = 2001;
+    /** Settings dashboard tile action (Safety &amp; emergency → SOS mode). */
+    public static final String ACTION_IA_SETTINGS = "com.android.settings.action.IA_SETTINGS";
+    /** Opens {@link SafeAlertSosModeFragment} instead of the main toggle screen. */
+    public static final String EXTRA_INITIAL_SCREEN = "com.bmobile.safealert.extra.INITIAL_SCREEN";
+    public static final String SCREEN_SOS_MODE = "sos_mode";
+    private static final String DASHBOARD_ENTRY_SUFFIX = "SafeAlertSettingsEntry";
+
+    /** Shared request code for activity + all SafeAlert preference fragments. */
+    public static final int REQUEST_CORE_PERMISSIONS = 2001;
+    private static final int REQUEST_BACKGROUND_LOCATION = 2002;
+
+    private static final int PENDING_QS_MODE_UNSET = -1;
+
+    private int mPendingQsMode = PENDING_QS_MODE_UNSET;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,10 +50,25 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
             getSupportActionBar().setTitle(R.string.safealert_title);
         }
         if (savedInstanceState == null) {
+            Fragment initial = createInitialFragment();
             getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.safealert_settings_container, new SafeAlertPreferenceFragment())
+                    .replace(R.id.safealert_settings_container, initial)
                     .commit();
+            updateTitleForFragment(initial);
         }
+        SafeAlertModeContentObserver.ensureObserving(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        SafeAlertModeController.syncFromSecureSetting(this);
+    }
+
+    /** SOS page: apply this preset after the user grants core permissions. */
+    public void requestPermissionsForMode(int qsMode) {
+        mPendingQsMode = qsMode;
+        showPermissionRationale();
         requestNeededPermissionsIfMissing();
     }
 
@@ -63,8 +95,11 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
     public boolean onSupportNavigateUp() {
         if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
             getSupportFragmentManager().popBackStack();
+            Fragment current = getSupportFragmentManager().findFragmentById(
+                    R.id.safealert_settings_container);
+            updateTitleForFragment(current);
             if (getSupportFragmentManager().getBackStackEntryCount() == 0
-                    && getSupportActionBar() != null) {
+                    && getSupportActionBar() != null && current == null) {
                 getSupportActionBar().setTitle(R.string.safealert_title);
             }
             return true;
@@ -82,8 +117,12 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
         if (fragment != null) {
             fragment.onRequestPermissionsResult(requestCode, permissions, grantResults);
         }
-        if (hasCorePermissions()) {
+        if (requestCode == REQUEST_CORE_PERMISSIONS && hasCorePermissions()) {
             requestBackgroundLocationIfNeeded();
+            if (mPendingQsMode != PENDING_QS_MODE_UNSET) {
+                SafeAlertModeController.setMode(this, mPendingQsMode);
+                mPendingQsMode = PENDING_QS_MODE_UNSET;
+            }
         }
     }
 
@@ -92,7 +131,7 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
             requestBackgroundLocationIfNeeded();
             return;
         }
-        ActivityCompat.requestPermissions(this, requiredCorePermissions(), REQUEST_PERMISSIONS);
+        ActivityCompat.requestPermissions(this, requiredCorePermissions(), REQUEST_CORE_PERMISSIONS);
     }
 
     private void requestBackgroundLocationIfNeeded() {
@@ -106,7 +145,7 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
         }
         ActivityCompat.requestPermissions(this,
                 new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION},
-                REQUEST_PERMISSIONS);
+                REQUEST_BACKGROUND_LOCATION);
     }
 
     boolean hasCorePermissions() {
@@ -149,5 +188,42 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
                         requestNeededPermissionsIfMissing())
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private Fragment createInitialFragment() {
+        Intent intent = getIntent();
+        String screen = intent != null ? intent.getStringExtra(EXTRA_INITIAL_SCREEN) : null;
+        if (SCREEN_SOS_MODE.equals(screen) || shouldOpenSosModeFromDashboard(intent)) {
+            return new SafeAlertSosModeFragment();
+        }
+        return new SafeAlertPreferenceFragment();
+    }
+
+    /**
+     * Safety &amp; emergency injects {@code SafeAlertSettingsEntry} via IA_SETTINGS.
+     * Open the SOS mode presets page for that entry; other launches keep full settings.
+     */
+    private static boolean shouldOpenSosModeFromDashboard(Intent intent) {
+        if (intent == null) {
+            return false;
+        }
+        if (ACTION_IA_SETTINGS.equals(intent.getAction())) {
+            return true;
+        }
+        ComponentName component = intent.getComponent();
+        return component != null
+                && component.getClassName() != null
+                && component.getClassName().endsWith(DASHBOARD_ENTRY_SUFFIX);
+    }
+
+    private void updateTitleForFragment(Fragment fragment) {
+        if (getSupportActionBar() == null || fragment == null) {
+            return;
+        }
+        if (fragment instanceof SafeAlertSosModeFragment) {
+            getSupportActionBar().setTitle(R.string.safealert_sos_mode_page_title);
+        } else if (fragment instanceof SafeAlertPreferenceFragment) {
+            getSupportActionBar().setTitle(R.string.safealert_title);
+        }
     }
 }

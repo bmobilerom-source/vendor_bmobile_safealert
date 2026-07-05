@@ -17,6 +17,21 @@
     <string name="safealert_setup_incomplete">Add emergency contacts in Emergency information, then grant permissions here</string>
     <string name="safealert_setup_location_warning">SMS location needs a GPS or network fix — enable Location in Settings, go outdoors briefly, or configure microG UnifiedNlp if you use microG</string>
 
+    <string name="safealert_sos_mode_entry_title">SOS mode</string>
+    <string name="safealert_sos_mode_entry_summary">Current: %1$s — tap to choose Off, SMS, or Full</string>
+    <string name="safealert_sos_mode_page_title">SOS mode</string>
+    <string name="safealert_sos_mode_page_summary">Choose how shake SOS responds. Off disables SafeAlert. SMS and Full enable shake with different alert channels.</string>
+    <string name="safealert_mode_full_title">Full</string>
+    <string name="safealert_mode_full_summary">Shake SOS, SMS with location, and loud siren</string>
+    <string name="safealert_mode_off_title">Off</string>
+    <string name="safealert_mode_off_summary">SafeAlert disabled — no shake monitoring</string>
+    <string name="safealert_mode_sms_title">SMS</string>
+    <string name="safealert_mode_sms_summary">Shake SOS and SMS with location — no siren</string>
+    <string name="safealert_mode_custom_title">Custom</string>
+    <string name="safealert_mode_custom_off">Shake SOS off</string>
+    <string name="safealert_mode_selected_suffix">&#10;&#10;✓ Selected</string>
+    <string name="safealert_mode_applied">SOS mode updated</string>
+
     <string name="safealert_shake_title">Use shake SOS</string>
     <string name="safealert_shake_summary">Shake your phone firmly to trigger an alert</string>
     <string name="safealert_shake_sensitivity_title">Shake sensitivity</string>
@@ -132,5 +147,5 @@
     <string name="safealert_tip_emergency">If you are in immediate danger, call 112. For support and advice, use 116 006 where available.</string>
 
     <!-- Settings dashboard (IA_SETTINGS alias) -->
-    <string name="safealert_settings_dashboard_summary">Shake SOS, SMS alerts, and EU helplines</string>
+    <string name="safealert_settings_dashboard_summary">Choose Off, SMS, or Full SOS mode</string>
 </resources>
