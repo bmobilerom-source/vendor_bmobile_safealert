@@ -213,7 +213,7 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
                 ? mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) : null;
         if (accelerometer != null) {
             mSensorManager.registerListener(
-                    this, accelerometer, SensorManager.SENSOR_DELAY_FAST);
+                    this, accelerometer, SensorManager.SENSOR_DELAY_GAME);
             mAccelerometerRegistered = true;
             Log.d(TAG, "Accelerometer listener registered");
         } else {
