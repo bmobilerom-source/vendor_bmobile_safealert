@@ -40,15 +40,14 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
     private static final String ACTION_STOP = "com.bmobile.safealert.action.STOP_MONITORING";
     private static final String ACTION_RELOAD = "com.bmobile.safealert.action.RELOAD_SETTINGS";
 
-    /** SheGuard: 1000 ms between shake evaluations. */
-    private static final long MIN_TIME_BETWEEN_SHAKES_MS = 1000;
-    /** Minimum gap between full SOS activations (prevents SMS/call spam). */
-    private static final long SOS_ACTIVATION_COOLDOWN_MS = 10000;
+    /** Minimum gap between SOS activations (prevents SMS/call spam). */
+    private static final long SOS_ACTIVATION_COOLDOWN_MS = 8000;
+    /** Debounce duplicate peaks from one physical jolt. */
+    private static final long MIN_PEAK_GAP_MS = 70;
 
     private SensorManager mSensorManager;
-    private long mLastShakeMs;
+    private ShakeDetector mShakeDetector;
     private long mLastSosActivationMs;
-    private float mThreshold;
     private int mEventLogCounter;
     private boolean mAccelerometerRegistered;
     private boolean mLocationWarmRegistered;
@@ -119,13 +118,16 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
 
         reloadThreshold();
         if (ACTION_RELOAD.equals(action) && mAccelerometerRegistered) {
+            Log.d(TAG, "Shake settings reloaded (threshold="
+                    + mShakeDetector.getPeakThreshold() + ")");
             return START_STICKY;
         }
         if (mAccelerometerRegistered) {
             if (!ensureForeground()) {
                 return START_NOT_STICKY;
             }
-            Log.d(TAG, "Shake monitor already active (threshold=" + mThreshold + ")");
+            Log.d(TAG, "Shake monitor already active (threshold="
+                    + mShakeDetector.getPeakThreshold() + ")");
             return START_STICKY;
         }
 
@@ -134,7 +136,9 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
         }
         registerAccelerometer();
         registerLocationWarmup();
-        Log.i(TAG, "Shake monitor active (threshold=" + mThreshold + ")");
+        Log.i(TAG, "Shake monitor active (threshold="
+                + mShakeDetector.getPeakThreshold() + ", peaks="
+                + SafeAlertPreferences.getShakePeakCount(this) + ")");
         return START_STICKY;
     }
 
@@ -154,37 +158,32 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
 
     @Override
     public void onSensorChanged(SensorEvent event) {
-        if (event.sensor.getType() != Sensor.TYPE_ACCELEROMETER) {
+        if (event.sensor.getType() != Sensor.TYPE_ACCELEROMETER || mShakeDetector == null) {
             return;
         }
 
         long now = SystemClock.elapsedRealtime();
-        if (now - mLastShakeMs <= MIN_TIME_BETWEEN_SHAKES_MS) {
+        if (!mShakeDetector.onSensorSample(
+                event.values[0], event.values[1], event.values[2], now)) {
+            if (++mEventLogCounter % 300 == 0) {
+                Log.d(TAG, "Accel linear=" + String.format("%.2f",
+                        mShakeDetector.getLastLinearAccel())
+                        + " threshold=" + mShakeDetector.getPeakThreshold());
+            }
             return;
         }
 
-        float x = event.values[0];
-        float y = event.values[1];
-        float z = event.values[2];
-        double acceleration = Math.sqrt(x * x + y * y + z * z) - SensorManager.GRAVITY_EARTH;
-
-        if (++mEventLogCounter % 200 == 0) {
-            Log.d(TAG, "Accel sample=" + String.format("%.2f", acceleration)
-                    + " threshold=" + mThreshold);
-        }
-
-        if (acceleration <= mThreshold) {
-            return;
-        }
-
-        mLastShakeMs = now;
         if (now - mLastSosActivationMs < SOS_ACTIVATION_COOLDOWN_MS) {
-            Log.i(TAG, "Shake detected (accel=" + String.format("%.2f", acceleration)
+            Log.i(TAG, "Shake pattern matched (linear="
+                    + String.format("%.2f", mShakeDetector.getLastLinearAccel())
                     + ") but SOS cooldown active");
+            mShakeDetector.resetPattern();
             return;
         }
+
         mLastSosActivationMs = now;
-        Log.i(TAG, "Shake detected (accel=" + String.format("%.2f", acceleration)
+        Log.i(TAG, "Shake pattern matched (linear="
+                + String.format("%.2f", mShakeDetector.getLastLinearAccel())
                 + ") — activating SOS");
         SafeAlertHelper.triggerSos(this);
         // Call/SMS/siren can background the process — re-assert foreground monitoring.
@@ -198,7 +197,11 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
     }
 
     private void reloadThreshold() {
-        mThreshold = SafeAlertPreferences.getShakeThreshold(this);
+        mShakeDetector = new ShakeDetector(
+                SafeAlertPreferences.getShakeThreshold(this),
+                SafeAlertPreferences.getShakePeakCount(this),
+                SafeAlertPreferences.getShakePatternWindowMs(this),
+                MIN_PEAK_GAP_MS);
     }
 
     private void registerAccelerometer() {
@@ -210,7 +213,7 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
                 ? mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) : null;
         if (accelerometer != null) {
             mSensorManager.registerListener(
-                    this, accelerometer, SensorManager.SENSOR_DELAY_GAME);
+                    this, accelerometer, SensorManager.SENSOR_DELAY_FAST);
             mAccelerometerRegistered = true;
             Log.d(TAG, "Accelerometer listener registered");
         } else {

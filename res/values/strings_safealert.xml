@@ -33,9 +33,9 @@
     <string name="safealert_mode_applied">SOS mode updated</string>
 
     <string name="safealert_shake_title">Use shake SOS</string>
-    <string name="safealert_shake_summary">Shake your phone firmly to trigger an alert</string>
+    <string name="safealert_shake_summary">Shake your phone firmly twice in a row to trigger an alert</string>
     <string name="safealert_shake_sensitivity_title">Shake sensitivity</string>
-    <string name="safealert_shake_sensitivity_summary">%1$s — adjust how hard you need to shake</string>
+    <string name="safealert_shake_sensitivity_summary">%1$s — how hard each shake must be (two quick shakes trigger SOS)</string>
     <string name="safealert_shake_sensitivity_less">Less sensitive</string>
     <string name="safealert_shake_sensitivity_medium">Medium</string>
     <string name="safealert_shake_sensitivity_sensitive">Sensitive</string>
@@ -116,7 +116,7 @@
 
     <string name="safealert_notification_channel">SafeAlert monitoring</string>
     <string name="safealert_notification_title">Shake SOS is active</string>
-    <string name="safealert_notification_text">Shake your phone to alert emergency contacts</string>
+    <string name="safealert_notification_text">Shake firmly twice to alert emergency contacts</string>
 
     <string name="safealert_permission_needed">Grant location, SMS, and phone permissions for full functionality</string>
 

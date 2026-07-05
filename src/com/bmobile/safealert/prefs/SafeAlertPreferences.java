@@ -22,11 +22,14 @@ public final class SafeAlertPreferences {
     public static final String SOS_MODE_OFF = "off";
     public static final String SOS_MODE_CUSTOM = "custom";
 
-    /** Acceleration threshold bounds (m/s² above gravity). Lower = easier to trigger. */
-    private static final float THRESHOLD_MIN = 4.0f;
-    private static final float THRESHOLD_MAX = 15.0f;
-    /** Default matches legacy config_safealert.xml value of 10.2. */
-    private static final int SENSITIVITY_DEFAULT = 70;
+    /**
+     * Linear-acceleration peak threshold (m/s²). Lower = easier to trigger.
+     * Mapped from the sensitivity seek bar; tuned for the gravity-filtered detector.
+     */
+    private static final float THRESHOLD_MIN = 2.2f;
+    private static final float THRESHOLD_MAX = 9.5f;
+    /** Default: sensitive enough for SOS, still resistant to pocket bumps (2 peaks). */
+    private static final int SENSITIVITY_DEFAULT = 78;
 
     private SafeAlertPreferences() {}
 
@@ -145,13 +148,24 @@ public final class SafeAlertPreferences {
     }
 
     public static float getShakeThreshold(Context context) {
-        final SharedPreferences prefs = prefs(context);
-        if (!prefs.contains(PREF_SHAKE_SENSITIVITY)) {
-            return Float.parseFloat(
-                    context.getResources().getString(R.string.safealert_shake_threshold));
-        }
-        final int sensitivity = getShakeSensitivity(context);
-        return THRESHOLD_MAX - (sensitivity / 100f) * (THRESHOLD_MAX - THRESHOLD_MIN);
+        return peakThresholdForSensitivity(getShakeSensitivity(context));
+    }
+
+    /**
+     * Peaks required within the shake window. More sensitive presets use 2 firm shakes;
+     * lower sensitivity uses 3 to reduce accidental triggers.
+     */
+    public static int getShakePeakCount(Context context) {
+        return getShakeSensitivity(context) >= 45 ? 2 : 3;
+    }
+
+    public static long getShakePatternWindowMs(Context context) {
+        return getShakeSensitivity(context) >= 70 ? 900L : 750L;
+    }
+
+    private static float peakThresholdForSensitivity(int sensitivity) {
+        final int clamped = Math.max(0, Math.min(100, sensitivity));
+        return THRESHOLD_MAX - (clamped / 100f) * (THRESHOLD_MAX - THRESHOLD_MIN);
     }
 
     public static String getShakeSensitivityLabel(Context context) {

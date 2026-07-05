@@ -53,7 +53,7 @@
             android:key="safealert_shake_sensitivity"
             android:title="@string/safealert_shake_sensitivity_title"
             android:summary="@string/safealert_shake_sensitivity_summary"
-            android:defaultValue="70"
+            android:defaultValue="78"
             android:max="100"
             android:order="15" />
 
