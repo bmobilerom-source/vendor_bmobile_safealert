@@ -2,7 +2,6 @@ package com.bmobile.safealert.prefs;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
-import android.content.Context;
 import android.database.Cursor;
 import android.net.Uri;
 
@@ -11,9 +10,7 @@ public class SafeAlertModeSyncProvider extends ContentProvider {
 
     @Override
     public boolean onCreate() {
-        Context context = getContext();
-        SafeAlertModeContentObserver.ensureObserving(context);
-        SafeAlertModeController.syncFromSecureSetting(context);
+        SafeAlertModeController.ensureMonitoringFromQs(getContext());
         return true;
     }
 

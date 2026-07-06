@@ -118,6 +118,7 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
 
         reloadThreshold();
         if (ACTION_RELOAD.equals(action) && mAccelerometerRegistered) {
+            registerLocationWarmup();
             Log.d(TAG, "Shake settings reloaded (threshold="
                     + mShakeDetector.getPeakThreshold() + ")");
             return START_STICKY;
@@ -149,6 +150,15 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
         SafeAlertHelper.stopSiren(this);
         SafeAlertHelper.resetSosSession();
         super.onDestroy();
+    }
+
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        if (SafeAlertPreferences.isShakeEnabled(this)) {
+            Log.i(TAG, "Task removed — re-asserting shake monitor");
+            startMonitoring(this);
+        }
+        super.onTaskRemoved(rootIntent);
     }
 
     @Override

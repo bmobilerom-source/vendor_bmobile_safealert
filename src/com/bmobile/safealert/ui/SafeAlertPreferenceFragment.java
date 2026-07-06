@@ -5,7 +5,6 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,6 +12,8 @@ import androidx.core.app.ActivityCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SeekBarPreference;
+
+import org.lineageos.internal.ui.BmobileToast;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.bmobile.safealert.R;
@@ -107,8 +108,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
         updateSetupBanner();
         syncShakeService();
         if (!hasCorePermissions()) {
-            Toast.makeText(requireContext(), R.string.safealert_permission_needed,
-                    Toast.LENGTH_LONG).show();
+            BmobileToast.showWarning(requireContext(), R.string.safealert_permission_needed);
         }
     }
 
@@ -124,8 +124,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
         stop.setOnPreferenceClickListener(p -> {
             SafeAlertHelper.stopAlert(requireContext());
             updateStopAlertVisibility();
-            Toast.makeText(requireContext(), R.string.safealert_alert_stopped,
-                    Toast.LENGTH_SHORT).show();
+            BmobileToast.showSuccess(requireContext(), R.string.safealert_alert_stopped);
             return true;
         });
     }
@@ -265,8 +264,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
         maps.setOnPreferenceChangeListener((preference, newValue) -> {
             updateMapsSummary();
             if ((Boolean) newValue && !LocationLinkHelper.isGoogleMapsInstalled(requireContext())) {
-                Toast.makeText(requireContext(), R.string.safealert_maps_not_installed,
-                        Toast.LENGTH_LONG).show();
+                BmobileToast.showError(requireContext(), R.string.safealert_maps_not_installed);
             }
             return true;
         });
@@ -289,13 +287,11 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
             if (SafeAlertHelper.isSirenPlaying()) {
                 SafeAlertHelper.stopAlert(requireContext());
                 updateStopAlertVisibility();
-                Toast.makeText(requireContext(), R.string.safealert_alert_stopped,
-                        Toast.LENGTH_SHORT).show();
+                BmobileToast.showSuccess(requireContext(), R.string.safealert_alert_stopped);
                 return true;
             }
             if (!EmergencyInfoHostBridge.hasEmergencyContacts(requireContext())) {
-                Toast.makeText(requireContext(), R.string.safealert_setup_incomplete,
-                        Toast.LENGTH_LONG).show();
+                BmobileToast.showWarning(requireContext(), R.string.safealert_setup_incomplete);
                 return true;
             }
             if (!ensurePermissions()) {
@@ -314,8 +310,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
                 .setMessage(getString(R.string.safealert_test_dialog_message, preview))
                 .setPositiveButton(R.string.safealert_test_send_sms, (d, w) -> {
                     SafeAlertHelper.triggerTestSms(requireContext());
-                    Toast.makeText(requireContext(), R.string.safealert_test_sms_sent,
-                            Toast.LENGTH_SHORT).show();
+                    BmobileToast.showSuccess(requireContext(), R.string.safealert_test_sms_sent);
                 })
                 .setNeutralButton(R.string.safealert_test_siren, null)
                 .setNegativeButton(getString(R.string.safealert_test_call, emergencyNumber),
@@ -328,8 +323,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
                     if (SafeAlertHelper.isSirenPlaying()) {
                         SafeAlertHelper.stopAlert(requireContext());
                         updateStopAlertVisibility();
-                        Toast.makeText(requireContext(), R.string.safealert_alert_stopped,
-                                Toast.LENGTH_SHORT).show();
+                        BmobileToast.showSuccess(requireContext(), R.string.safealert_alert_stopped);
                         updateSirenTestButton(dialog.getButton(AlertDialog.BUTTON_NEUTRAL));
                     } else {
                         SafeAlertHelper.triggerTestSiren(requireContext());
@@ -423,7 +417,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
         }
         mLastShakeSyncElapsed = now;
         if (SafeAlertPreferences.isShakeEnabled(requireContext())) {
-            ShakeSosService.startMonitoring(requireContext());
+            ShakeSosService.reloadSettings(requireContext());
         } else {
             ShakeSosService.stopMonitoring(requireContext());
             SafeAlertHelper.stopAlert(requireContext());

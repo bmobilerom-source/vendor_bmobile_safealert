@@ -5,9 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 
 import com.bmobile.safealert.prefs.SafeAlertModeController;
-import com.bmobile.safealert.prefs.SafeAlertModeContentObserver;
-import com.bmobile.safealert.prefs.SafeAlertPreferences;
-import com.bmobile.safealert.service.ShakeSosService;
 
 /** Restarts shake monitoring after reboot when shake was enabled. */
 public class SafeAlertBootReceiver extends BroadcastReceiver {
@@ -19,11 +16,7 @@ public class SafeAlertBootReceiver extends BroadcastReceiver {
         String action = intent.getAction();
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)
                 || Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(action)) {
-            SafeAlertModeContentObserver.ensureObserving(context);
-            SafeAlertModeController.syncFromSecureSetting(context);
-            if (SafeAlertPreferences.isShakeEnabled(context)) {
-                ShakeSosService.startMonitoring(context);
-            }
+            SafeAlertModeController.ensureMonitoringFromQs(context);
         }
     }
 }

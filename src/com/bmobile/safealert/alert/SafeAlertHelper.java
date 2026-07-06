@@ -67,7 +67,7 @@ public final class SafeAlertHelper {
         }
 
         if (SafeAlertPreferences.isShakeEnabled(app)) {
-            ShakeSosService.startMonitoring(app);
+            ShakeSosService.reloadSettings(app);
         }
     }
 

@@ -119,11 +119,21 @@ public final class SafeAlertModeController {
     }
 
     public static void applyModeEffects(Context context) {
+        SafeAlertModeContentObserver.ensureObserving(context);
         if (SafeAlertPreferences.isShakeEnabled(context)) {
-            com.bmobile.safealert.service.ShakeSosService.startMonitoring(context);
+            com.bmobile.safealert.service.ShakeSosService.reloadSettings(context);
         } else {
             com.bmobile.safealert.service.ShakeSosService.stopMonitoring(context);
         }
+    }
+
+    /**
+     * Entry point when SystemUI updates {@link LineageSettings.Secure#SAFEALERT_SOS_MODE}
+     * from the QS tile — applies prefs and (re)starts shake monitoring.
+     */
+    public static void ensureMonitoringFromQs(Context context) {
+        SafeAlertModeContentObserver.ensureObserving(context);
+        syncFromSecureSetting(context);
     }
 
     public static String stringModeFromQs(int qsMode) {

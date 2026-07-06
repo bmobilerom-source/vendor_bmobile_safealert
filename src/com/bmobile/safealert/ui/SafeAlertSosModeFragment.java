@@ -2,12 +2,13 @@ package com.bmobile.safealert.ui;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+
+import org.lineageos.internal.ui.BmobileToast;
 
 import com.bmobile.safealert.R;
 import com.bmobile.safealert.prefs.SafeAlertModeContentObserver;
@@ -91,8 +92,7 @@ public class SafeAlertSosModeFragment extends PreferenceFragmentCompat
     private void applyMode(int qsMode) {
         SafeAlertModeController.setMode(requireContext(), qsMode);
         updateModeSummaries();
-        Toast.makeText(requireContext(), R.string.safealert_mode_applied, Toast.LENGTH_SHORT)
-                .show();
+        BmobileToast.showSuccess(requireContext(), R.string.safealert_mode_applied);
     }
 
     private void updateModeSummaries() {

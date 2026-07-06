@@ -26,15 +26,17 @@ public final class SafeAlertModeContentObserver extends ContentObserver {
 
     /** Register once per process so QS changes apply even when shake monitoring is off. */
     public static synchronized void ensureObserving(Context context) {
+        Context app = context.getApplicationContext();
         if (sInstance != null) {
+            SafeAlertModeController.mirrorInferredPresetToSecure(app);
             return;
         }
-        SafeAlertModeController.initSyncState(context);
-        sInstance = new SafeAlertModeContentObserver(context);
+        SafeAlertModeController.initSyncState(app);
+        SafeAlertModeController.mirrorInferredPresetToSecure(app);
+        sInstance = new SafeAlertModeContentObserver(app);
         Uri uri = LineageSettings.Secure.getUriFor(LineageSettings.Secure.SAFEALERT_SOS_MODE);
-        context.getApplicationContext().getContentResolver()
-                .registerContentObserver(uri, false, sInstance);
-        SafeAlertModeController.syncFromSecureSetting(context);
+        app.getContentResolver().registerContentObserver(uri, false, sInstance);
+        SafeAlertModeController.syncFromSecureSetting(app);
     }
 
     public static void addUiListener(SafeAlertModeUiListener listener) {
