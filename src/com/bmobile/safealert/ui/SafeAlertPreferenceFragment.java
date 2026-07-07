@@ -214,9 +214,11 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
             return;
         }
         sms.setOnPreferenceChangeListener((preference, newValue) -> {
-            if ((Boolean) newValue && !ensurePermissions()) {
+            boolean enable = (Boolean) newValue;
+            if (enable && !ensurePermissions()) {
                 return false;
             }
+            SafeAlertPreferences.setSmsEnabled(requireContext(), enable);
             SafeAlertPreferences.syncSosModeFromToggles(requireContext());
             SafeAlertModeController.applyModeEffects(requireContext());
             updateSetupBanner();
@@ -245,10 +247,12 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
             return;
         }
         siren.setOnPreferenceChangeListener((preference, newValue) -> {
-            if (!(Boolean) newValue) {
+            boolean enable = (Boolean) newValue;
+            if (!enable) {
                 SafeAlertHelper.stopAlert(requireContext());
                 updateStopAlertVisibility();
             }
+            SafeAlertPreferences.setSirenEnabled(requireContext(), enable);
             SafeAlertPreferences.syncSosModeFromToggles(requireContext());
             SafeAlertModeController.applyModeEffects(requireContext());
             updateSosModeEntry();

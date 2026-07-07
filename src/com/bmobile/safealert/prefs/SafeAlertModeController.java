@@ -50,7 +50,7 @@ public final class SafeAlertModeController {
                 QS_MODE_UNSET);
     }
 
-    /** Explicit preset from SOS page or QS — writes Secure and applies local toggles. */
+    /** Explicit preset from SOS page — writes Secure, applies toggles, syncs QS. */
     public static void setMode(Context context, int qsMode) {
         int clamped = clampQsMode(qsMode);
         sApplying = true;
@@ -85,7 +85,9 @@ public final class SafeAlertModeController {
         sApplying = true;
         try {
             sLastSyncedSecure = qsMode;
-            putSecureMode(context, qsMode);
+            if (putSecureMode(context, qsMode)) {
+                Log.d(TAG, "Mirrored SOS mode to Secure: " + qsMode);
+            }
             applyModeEffects(context);
         } finally {
             sApplying = false;

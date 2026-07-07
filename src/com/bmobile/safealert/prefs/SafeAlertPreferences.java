@@ -63,6 +63,18 @@ public final class SafeAlertPreferences {
         prefs(context).edit().putBoolean(PREF_SHAKE, enabled).commit();
     }
 
+    public static void setSmsEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean(PREF_SMS, enabled).commit();
+    }
+
+    public static void setSirenEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean(PREF_SIREN, enabled).commit();
+    }
+
+    public static void setCallEnabled(Context context, boolean enabled) {
+        prefs(context).edit().putBoolean(PREF_CALL, enabled).commit();
+    }
+
     public static String getEmergencyNumber(Context context) {
         return context.getResources().getString(R.string.safealert_emergency_number);
     }

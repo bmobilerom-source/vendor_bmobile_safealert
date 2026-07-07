@@ -90,8 +90,7 @@
 
         <receiver
             android:name=".SafeAlertModeApplyReceiver"
-            android:exported="true"
-            android:permission="lineageos.permission.WRITE_SECURE_SETTINGS">
+            android:exported="true">
             <intent-filter>
                 <action android:name="com.bmobile.safealert.action.APPLY_FROM_QS" />
             </intent-filter>
