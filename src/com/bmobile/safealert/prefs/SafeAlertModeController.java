@@ -1,11 +1,14 @@
 package com.bmobile.safealert.prefs;
 
 import android.content.Context;
+import android.util.Log;
 
 import lineageos.providers.LineageSettings;
 
 /** Cross-process SOS mode: LineageSettings.Secure ↔ local toggles ↔ shake service. */
 public final class SafeAlertModeController {
+
+    private static final String TAG = "SafeAlertModeController";
 
     public static final int QS_MODE_OFF = 0;
     public static final int QS_MODE_SMS = 1;
@@ -44,11 +47,9 @@ public final class SafeAlertModeController {
         sApplying = true;
         try {
             applyPrefsFromQsMode(context, clamped);
-            LineageSettings.Secure.putInt(
-                    context.getContentResolver(),
-                    LineageSettings.Secure.SAFEALERT_SOS_MODE,
-                    clamped);
-            sLastSyncedSecure = clamped;
+            if (putSecureMode(context, clamped)) {
+                sLastSyncedSecure = clamped;
+            }
             applyModeEffects(context);
         } finally {
             sApplying = false;
@@ -75,11 +76,9 @@ public final class SafeAlertModeController {
         }
         sApplying = true;
         try {
-            LineageSettings.Secure.putInt(
-                    context.getContentResolver(),
-                    LineageSettings.Secure.SAFEALERT_SOS_MODE,
-                    qsMode);
-            sLastSyncedSecure = qsMode;
+            if (putSecureMode(context, qsMode)) {
+                sLastSyncedSecure = qsMode;
+            }
             applyModeEffects(context);
         } finally {
             sApplying = false;
@@ -200,5 +199,26 @@ public final class SafeAlertModeController {
             return QS_MODE_OFF;
         }
         return qsMode;
+    }
+
+    /** Writes Secure when privileged; local prefs still apply if this returns false. */
+    private static boolean putSecureMode(Context context, int qsMode) {
+        try {
+            return LineageSettings.Secure.putInt(
+                    context.getContentResolver(),
+                    LineageSettings.Secure.SAFEALERT_SOS_MODE,
+                    qsMode);
+        } catch (SecurityException e) {
+            Log.w(TAG, "Cannot write SAFEALERT_SOS_MODE — needs "
+                    + "lineageos.permission.WRITE_SECURE_SETTINGS", e);
+            return false;
+        } catch (RuntimeException e) {
+            if (e.getCause() instanceof SecurityException) {
+                Log.w(TAG, "Cannot write SAFEALERT_SOS_MODE — needs "
+                        + "lineageos.permission.WRITE_SECURE_SETTINGS", e);
+                return false;
+            }
+            throw e;
+        }
     }
 }

@@ -2,3 +2,5 @@
      inside <privapp-permissions package="com.android.emergency"> -->
         <!-- SafeAlert: SMS location alerts to emergency contacts -->
         <permission name="android.permission.SEND_SMS"/>
+        <!-- SafeAlert: sync SOS mode with QS tile (LineageSettings.Secure) -->
+        <permission name="lineageos.permission.WRITE_SECURE_SETTINGS"/>

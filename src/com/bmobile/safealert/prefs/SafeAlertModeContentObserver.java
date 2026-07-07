@@ -28,11 +28,9 @@ public final class SafeAlertModeContentObserver extends ContentObserver {
     public static synchronized void ensureObserving(Context context) {
         Context app = context.getApplicationContext();
         if (sInstance != null) {
-            SafeAlertModeController.mirrorInferredPresetToSecure(app);
             return;
         }
         SafeAlertModeController.initSyncState(app);
-        SafeAlertModeController.mirrorInferredPresetToSecure(app);
         sInstance = new SafeAlertModeContentObserver(app);
         Uri uri = LineageSettings.Secure.getUriFor(LineageSettings.Secure.SAFEALERT_SOS_MODE);
         app.getContentResolver().registerContentObserver(uri, false, sInstance);
