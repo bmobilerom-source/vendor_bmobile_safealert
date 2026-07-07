@@ -98,24 +98,31 @@ public class SafeAlertSosModeFragment extends PreferenceFragmentCompat
     private void updateModeSummaries() {
         int active = SafeAlertModeController.getMode(requireContext());
         String selectedSuffix = getString(R.string.safealert_mode_selected_suffix);
-        setModeSummary(KEY_MODE_OFF, R.string.safealert_mode_off_summary,
+        setModeRow(KEY_MODE_OFF, R.string.safealert_mode_off_title,
+                R.string.safealert_mode_off_summary,
                 active == SafeAlertModeController.QS_MODE_OFF, selectedSuffix);
-        setModeSummary(KEY_MODE_SMS, R.string.safealert_mode_sms_summary,
+        setModeRow(KEY_MODE_SMS, R.string.safealert_mode_sms_title,
+                R.string.safealert_mode_sms_summary,
                 active == SafeAlertModeController.QS_MODE_SMS, selectedSuffix);
-        setModeSummary(KEY_MODE_FULL, R.string.safealert_mode_full_summary,
+        setModeRow(KEY_MODE_FULL, R.string.safealert_mode_full_title,
+                R.string.safealert_mode_full_summary,
                 active == SafeAlertModeController.QS_MODE_FULL, selectedSuffix);
         SafeAlertAdaptiveCardHelper.apply(getPreferenceScreen());
     }
 
-    private void setModeSummary(String key, int summaryRes, boolean selected, String suffix) {
+    private void setModeRow(String key, int titleRes, int summaryRes, boolean selected,
+            String suffix) {
         Preference preference = findPreference(key);
         if (preference == null) {
             return;
         }
+        String title = getString(titleRes);
         String summary = getString(summaryRes);
         if (selected) {
+            title = getString(R.string.safealert_mode_selected_title, title);
             summary += suffix;
         }
+        preference.setTitle(title);
         preference.setSummary(summary);
     }
 

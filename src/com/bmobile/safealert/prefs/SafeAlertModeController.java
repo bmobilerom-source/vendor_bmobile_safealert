@@ -23,14 +23,23 @@ public final class SafeAlertModeController {
     private SafeAlertModeController() {}
 
     public static int getMode(Context context) {
-        int stored = LineageSettings.Secure.getInt(
+        final int fromPrefs = qsModeFromString(SafeAlertPreferences.inferSosMode(context));
+        if (sLastSyncedSecure != QS_MODE_UNSET && prefsMatchQsMode(context, sLastSyncedSecure)) {
+            return sLastSyncedSecure;
+        }
+        final int stored = LineageSettings.Secure.getInt(
                 context.getContentResolver(),
                 LineageSettings.Secure.SAFEALERT_SOS_MODE,
                 QS_MODE_UNSET);
-        if (stored != QS_MODE_UNSET) {
-            return stored;
+        if (stored == QS_MODE_UNSET) {
+            return fromPrefs;
         }
-        return qsModeFromString(SafeAlertPreferences.inferSosMode(context));
+        final int clamped = clampQsMode(stored);
+        if (prefsMatchQsMode(context, clamped)) {
+            return clamped;
+        }
+        // Secure stale or write failed — local toggles from SOS page / dev settings win.
+        return fromPrefs;
     }
 
     /** Prime sync state when EmergencyInfo starts observing (avoids stale Secure re-applying). */
@@ -47,9 +56,8 @@ public final class SafeAlertModeController {
         sApplying = true;
         try {
             applyPrefsFromQsMode(context, clamped);
-            if (putSecureMode(context, clamped)) {
-                sLastSyncedSecure = clamped;
-            }
+            sLastSyncedSecure = clamped;
+            putSecureMode(context, clamped);
             applyModeEffects(context);
         } finally {
             sApplying = false;
@@ -76,9 +84,8 @@ public final class SafeAlertModeController {
         }
         sApplying = true;
         try {
-            if (putSecureMode(context, qsMode)) {
-                sLastSyncedSecure = qsMode;
-            }
+            sLastSyncedSecure = qsMode;
+            putSecureMode(context, qsMode);
             applyModeEffects(context);
         } finally {
             sApplying = false;
@@ -96,6 +103,9 @@ public final class SafeAlertModeController {
                 LineageSettings.Secure.SAFEALERT_SOS_MODE,
                 QS_MODE_UNSET);
         if (qsMode == QS_MODE_UNSET) {
+            sLastSyncedSecure = qsModeFromString(SafeAlertPreferences.inferSosMode(context));
+            applyModeEffects(context);
+            SafeAlertModeContentObserver.notifyModeChanged();
             return;
         }
         qsMode = clampQsMode(qsMode);

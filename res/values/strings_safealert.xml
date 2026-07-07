@@ -29,7 +29,8 @@
     <string name="safealert_mode_sms_summary">Shake SOS and SMS with location — no siren</string>
     <string name="safealert_mode_custom_title">Custom</string>
     <string name="safealert_mode_custom_off">Shake SOS off</string>
-    <string name="safealert_mode_selected_suffix">&#10;&#10;✓ Selected</string>
+    <string name="safealert_mode_selected_suffix">&#10;&#10;Shake, SMS, and siren toggles are set for this mode.</string>
+    <string name="safealert_mode_selected_title">%1$s ✓</string>
     <string name="safealert_mode_applied">SOS mode updated</string>
 
     <string name="safealert_shake_title">Use shake SOS</string>
