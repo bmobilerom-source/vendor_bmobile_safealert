@@ -20,14 +20,14 @@
         <shape android:shape="rectangle">
             <solid android:color="#FFFFFFFF" />
             <corners android:bottomRightRadius="0dp" android:bottomLeftRadius="0dp" 
-                android:topLeftRadius="12dp" android:topRightRadius="12dp" />
+                android:topLeftRadius="16dp" android:topRightRadius="16dp" />
         </shape>
     </item>
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <solid android:color="@android:color/system_neutral1_100" />
             <corners android:bottomRightRadius="0dp" android:bottomLeftRadius="0dp" 
-                android:topLeftRadius="12dp" android:topRightRadius="12dp" />
+                android:topLeftRadius="16dp" android:topRightRadius="16dp" />
         </shape>
     </item>
 </ripple>

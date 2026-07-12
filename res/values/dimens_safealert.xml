@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="safealert_list_padding_top">8dp</dimen>
-    <dimen name="safealert_list_padding_bottom">24dp</dimen>
+    <dimen name="safealert_list_padding_top">4dp</dimen>
+    <dimen name="safealert_list_padding_bottom">28dp</dimen>
+    <dimen name="safealert_card_radius">16dp</dimen>
+    <dimen name="safealert_card_margin">15dp</dimen>
 </resources>

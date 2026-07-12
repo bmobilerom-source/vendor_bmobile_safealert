@@ -19,14 +19,14 @@
     <item android:id="@android:id/mask">
         <shape android:shape="rectangle">
             <solid android:color="#FFFFFFFF" />
-            <corners android:bottomRightRadius="12dp" android:bottomLeftRadius="12dp" 
+            <corners android:bottomRightRadius="16dp" android:bottomLeftRadius="16dp" 
                 android:topLeftRadius="0dp" android:topRightRadius="0dp" />
         </shape>
     </item>
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <solid android:color="@android:color/system_neutral1_100" />
-            <corners android:bottomRightRadius="12dp" android:bottomLeftRadius="12dp" 
+            <corners android:bottomRightRadius="16dp" android:bottomLeftRadius="16dp" 
                 android:topLeftRadius="0dp" android:topRightRadius="0dp" />
         </shape>
     </item>

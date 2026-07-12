@@ -8,6 +8,11 @@
     <string name="safealert_setup_title">Setup status</string>
     <string name="safealert_triggers_category">SOS triggers</string>
     <string name="safealert_actions_category">Test &amp; verify</string>
+    <string name="safealert_more_entry_title">More</string>
+    <string name="safealert_more_entry_summary">How it works, helplines, and attribution</string>
+    <string name="safealert_more_page_title">More</string>
+    <string name="safealert_more_options_category">Alert options</string>
+    <string name="safealert_more_guides_category">Guides</string>
     <string name="safealert_resources_entry_title">Guides, helplines &amp; attribution</string>
     <string name="safealert_resources_entry_summary">EU numbers, safety tips, survivor guides, and credits</string>
     <string name="safealert_resources_page_title">Guides &amp; helplines</string>

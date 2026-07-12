@@ -19,7 +19,7 @@
     <item android:id="@android:id/mask">
         <shape android:shape="rectangle">
             <solid android:color="#FFFFFFFF" />
-            <corners android:bottomRightRadius="12dp" android:bottomLeftRadius="12dp" 
+            <corners android:bottomRightRadius="16dp" android:bottomLeftRadius="16dp" 
                 android:topLeftRadius="0dp" android:topRightRadius="0dp" />
         </shape>
     </item>
@@ -28,7 +28,7 @@
             <!-- Darkened by 30%: system_neutral1_100 in dark mode is typically ~#1C1C1E,
                  darkened by 30% = multiply RGB by 0.7, resulting in ~#141416 for better contrast -->
             <solid android:color="#141416" />
-            <corners android:bottomRightRadius="12dp" android:bottomLeftRadius="12dp" 
+            <corners android:bottomRightRadius="16dp" android:bottomLeftRadius="16dp" 
                 android:topLeftRadius="0dp" android:topRightRadius="0dp" />
         </shape>
     </item>

@@ -135,7 +135,14 @@ public final class SafeAlertAdaptiveCardHelper {
             return false;
         }
         final String key = preference.getKey();
-        if ("safealert_footer".equals(key)) {
+        if ("safealert_footer".equals(key)
+                || "safealert_tagline".equals(key)
+                || "safealert_setup_banner".equals(key)
+                || "safealert_kidsafety".equals(key)
+                || "safealert_test".equals(key)
+                || "safealert_more".equals(key)
+                || "safealert_intro".equals(key)
+                || "safealert_resources".equals(key)) {
             return false;
         }
         return true;

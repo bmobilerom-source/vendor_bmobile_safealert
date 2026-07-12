@@ -49,6 +49,11 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
             getSupportActionBar().setTitle(R.string.safealert_title);
         }
+        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
+            Fragment current = getSupportFragmentManager().findFragmentById(
+                    R.id.safealert_settings_container);
+            updateTitleForFragment(current);
+        });
         if (savedInstanceState == null) {
             Fragment initial = createInitialFragment();
             getSupportFragmentManager().beginTransaction()
@@ -222,6 +227,10 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
         }
         if (fragment instanceof SafeAlertSosModeFragment) {
             getSupportActionBar().setTitle(R.string.safealert_sos_mode_page_title);
+        } else if (fragment instanceof SafeAlertMoreFragment) {
+            getSupportActionBar().setTitle(R.string.safealert_more_page_title);
+        } else if (fragment instanceof SafeAlertResourcesFragment) {
+            getSupportActionBar().setTitle(R.string.safealert_resources_page_title);
         } else if (fragment instanceof SafeAlertPreferenceFragment) {
             getSupportActionBar().setTitle(R.string.safealert_title);
         }

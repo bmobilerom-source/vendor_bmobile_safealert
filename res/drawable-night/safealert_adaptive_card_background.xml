@@ -20,10 +20,10 @@
         <shape android:shape="rectangle">
             <solid android:color="#FFFFFFFF" />
             <corners
-                android:topLeftRadius="12dp"
-                android:topRightRadius="12dp"
-                android:bottomLeftRadius="12dp"
-                android:bottomRightRadius="12dp" />
+                android:topLeftRadius="16dp"
+                android:topRightRadius="16dp"
+                android:bottomLeftRadius="16dp"
+                android:bottomRightRadius="16dp" />
         </shape>
     </item>
     <item android:id="@android:id/background">
@@ -32,10 +32,10 @@
                  darkened by 30% = multiply RGB by 0.7, resulting in ~#141416 for better contrast -->
             <solid android:color="#141416" />
             <corners
-                android:topLeftRadius="12dp"
-                android:topRightRadius="12dp"
-                android:bottomLeftRadius="12dp"
-                android:bottomRightRadius="12dp" />
+                android:topLeftRadius="16dp"
+                android:topRightRadius="16dp"
+                android:bottomLeftRadius="16dp"
+                android:bottomRightRadius="16dp" />
         </shape>
     </item>
 </ripple>

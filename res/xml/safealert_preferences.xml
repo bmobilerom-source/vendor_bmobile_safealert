@@ -11,17 +11,19 @@
         app:lottie_rawRes="@raw/safealert_hero" />
 
     <Preference
-        android:key="safealert_intro"
-        android:title="@string/safealert_intro_title"
-        android:summary="@string/safealert_intro_summary"
+        android:key="safealert_tagline"
+        android:title="@string/safealert_title"
+        android:summary="@string/safealert_summary"
         android:selectable="false"
-        android:order="-100" />
+        android:layout="@layout/safealert_tagline"
+        android:order="-95" />
 
     <Preference
         android:key="safealert_setup_banner"
         android:title="@string/safealert_setup_title"
         android:selectable="false"
         android:summary="@string/safealert_setup_incomplete"
+        android:layout="@layout/safealert_setup_banner"
         android:order="-90" />
 
     <Preference
@@ -30,13 +32,6 @@
         android:summary="@string/safealert_stop_alert_summary"
         android:enabled="false"
         android:order="-80" />
-
-    <Preference
-        android:key="safealert_sos_mode"
-        android:title="@string/safealert_sos_mode_entry_title"
-        android:summary="@string/safealert_sos_mode_entry_summary"
-        android:fragment="com.bmobile.safealert.ui.SafeAlertSosModeFragment"
-        android:order="0" />
 
     <PreferenceCategory
         android:key="safealert_triggers_category"
@@ -79,32 +74,31 @@
             android:key="safealert_use_google_maps_links"
             android:title="@string/safealert_maps_title"
             android:summary="@string/safealert_maps_summary_osm_default"
-            android:defaultValue="false" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="safealert_actions_category"
-        android:title="@string/safealert_actions_category"
-        android:order="20">
-
-        <Preference
-            android:key="safealert_test"
-            android:title="@string/safealert_test_title"
-            android:summary="@string/safealert_test_summary" />
+            android:defaultValue="false"
+            android:order="40" />
     </PreferenceCategory>
 
     <Preference
         android:key="safealert_kidsafety"
         android:title="@string/kidsafety_settings_entry_title"
         android:summary="@string/kidsafety_settings_entry_summary"
-        android:order="25">
+        android:layout="@layout/safealert_preference_cta"
+        android:order="20">
         <intent android:action="com.bmobile.safealert.OPEN_KIDSAFETY" />
     </Preference>
 
     <Preference
-        android:key="safealert_resources"
-        android:title="@string/safealert_resources_entry_title"
-        android:summary="@string/safealert_resources_entry_summary"
-        android:fragment="com.bmobile.safealert.ui.SafeAlertResourcesFragment"
+        android:key="safealert_test"
+        android:title="@string/safealert_test_title"
+        android:summary="@string/safealert_test_summary"
+        android:layout="@layout/safealert_preference_action"
+        android:order="25" />
+
+    <Preference
+        android:key="safealert_more"
+        android:title="@string/safealert_more_entry_title"
+        android:summary="@string/safealert_more_entry_summary"
+        android:fragment="com.bmobile.safealert.ui.SafeAlertMoreFragment"
+        android:layout="@layout/safealert_preference_action"
         android:order="30" />
 </PreferenceScreen>

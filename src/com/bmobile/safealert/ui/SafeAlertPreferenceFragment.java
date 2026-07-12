@@ -4,11 +4,15 @@ import android.app.AlertDialog;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.SeekBarPreference;
@@ -41,8 +45,6 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
         setPreferencesFromResource(R.xml.safealert_preferences, rootKey);
         bindStopAlertPreference();
         updateSetupBanner();
-        updateSosModeEntry();
-        updateMapsSummary();
         updateStopAlertVisibility();
         bindShakeToggle();
         bindShakeSensitivity();
@@ -50,9 +52,10 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
         bindCallToggle();
         bindSirenToggle();
         bindMapsToggle();
+        bindKidsafetyPreference();
         bindTestPreference();
         bindCallSummary();
-        bindKidsafetyPreference();
+        updateMapsSummary();
         SafeAlertAdaptiveCardHelper.apply(getPreferenceScreen());
     }
 
@@ -86,11 +89,10 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
 
     private void refreshAllFromPrefs() {
         updateSetupBanner();
-        updateSosModeEntry();
         refreshTriggerTogglesFromPrefs();
-        updateMapsSummary();
         updateStopAlertVisibility();
         updateShakeSensitivityVisibility();
+        updateMapsSummary();
         syncShakeService();
     }
 
@@ -167,7 +169,6 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
             SafeAlertPreferences.syncSosModeFromToggles(requireContext());
             SafeAlertModeController.applyModeEffects(requireContext());
             updateSetupBanner();
-            updateSosModeEntry();
             updateStopAlertVisibility();
             updateShakeSensitivityVisibility();
             return true;
@@ -223,7 +224,6 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
             SafeAlertPreferences.syncSosModeFromToggles(requireContext());
             SafeAlertModeController.applyModeEffects(requireContext());
             updateSetupBanner();
-            updateSosModeEntry();
             return true;
         });
     }
@@ -256,21 +256,6 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
             SafeAlertPreferences.setSirenEnabled(requireContext(), enable);
             SafeAlertPreferences.syncSosModeFromToggles(requireContext());
             SafeAlertModeController.applyModeEffects(requireContext());
-            updateSosModeEntry();
-            return true;
-        });
-    }
-
-    private void bindMapsToggle() {
-        SwitchPreferenceCompat maps = findPreference(SafeAlertPreferences.PREF_GOOGLE_MAPS);
-        if (maps == null) {
-            return;
-        }
-        maps.setOnPreferenceChangeListener((preference, newValue) -> {
-            updateMapsSummary();
-            if ((Boolean) newValue && !LocationLinkHelper.isGoogleMapsInstalled(requireContext())) {
-                BmobileToast.showError(requireContext(), R.string.safealert_maps_not_installed);
-            }
             return true;
         });
     }
@@ -281,6 +266,42 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
             call.setSummary(getString(R.string.safealert_call_summary,
                     SafeAlertPreferences.getEmergencyNumber(requireContext())));
         }
+    }
+
+    private void bindMapsToggle() {
+        SwitchPreferenceCompat maps = findPreference(SafeAlertPreferences.PREF_GOOGLE_MAPS);
+        if (maps == null) {
+            return;
+        }
+        maps.setOnPreferenceChangeListener((preference, newValue) -> {
+            if ((Boolean) newValue && !LocationLinkHelper.isGoogleMapsInstalled(requireContext())) {
+                BmobileToast.showError(requireContext(), R.string.safealert_maps_not_installed);
+            }
+            View root = getView();
+            if (root != null) {
+                root.post(this::updateMapsSummary);
+            } else {
+                updateMapsSummary();
+            }
+            return true;
+        });
+    }
+
+    private void bindKidsafetyPreference() {
+        Preference kidsafety = findPreference("safealert_kidsafety");
+        if (kidsafety == null) {
+            return;
+        }
+        kidsafety.setIntent(SafeAlertKidsafetyActivity.createIntent(requireContext()));
+    }
+
+    private void updateMapsSummary() {
+        SwitchPreferenceCompat maps = findPreference(SafeAlertPreferences.PREF_GOOGLE_MAPS);
+        if (maps == null) {
+            return;
+        }
+        maps.setSummary(LocationLinkHelper.getLinkTypeSummary(requireContext()) + "\n"
+                + LocationLinkHelper.getExampleLinkSummary(requireContext()));
     }
 
     private void bindTestPreference() {
@@ -305,14 +326,6 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
             showTestDialog();
             return true;
         });
-    }
-
-    private void bindKidsafetyPreference() {
-        Preference kidsafety = findPreference("safealert_kidsafety");
-        if (kidsafety == null) {
-            return;
-        }
-        kidsafety.setIntent(SafeAlertKidsafetyActivity.createIntent(requireContext()));
     }
 
     private void showTestDialog() {
@@ -375,34 +388,45 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
         }
         boolean ready = EmergencyInfoHostBridge.isSetupComplete(requireContext())
                 && hasCorePermissions();
-        banner.setTitle(getString(R.string.safealert_setup_title));
+        boolean locationWarn = ready
+                && SafeAlertPreferences.isSmsEnabled(requireContext())
+                && !SafeAlertLocationFetcher.hasCachedOrRecentFix(requireContext());
+        int titleColor = ContextCompat.getColor(requireContext(),
+                ready && !locationWarn
+                        ? R.color.safealert_banner_ready
+                        : R.color.safealert_banner_incomplete);
+        SpannableString title = new SpannableString(getString(R.string.safealert_setup_title));
+        title.setSpan(new ForegroundColorSpan(titleColor), 0, title.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        banner.setTitle(title);
         if (!ready) {
             banner.setSummary(getString(R.string.safealert_setup_incomplete));
-        } else if (SafeAlertPreferences.isSmsEnabled(requireContext())
-                && !SafeAlertLocationFetcher.hasCachedOrRecentFix(requireContext())) {
+        } else if (locationWarn) {
             banner.setSummary(getString(R.string.safealert_setup_location_warning));
         } else {
             banner.setSummary(getString(R.string.safealert_setup_ready));
         }
+        // Keep custom chip layout after adaptive re-apply.
+        banner.setLayoutResource(R.layout.safealert_setup_banner);
+        Preference tagline = findPreference("safealert_tagline");
+        if (tagline != null) {
+            tagline.setLayoutResource(R.layout.safealert_tagline);
+        }
+        Preference kidsafety = findPreference("safealert_kidsafety");
+        if (kidsafety != null) {
+            kidsafety.setLayoutResource(R.layout.safealert_preference_cta);
+        }
+        Preference test = findPreference("safealert_test");
+        if (test != null) {
+            test.setLayoutResource(R.layout.safealert_preference_action);
+        }
+        Preference more = findPreference("safealert_more");
+        if (more != null) {
+            more.setLayoutResource(R.layout.safealert_preference_action);
+        }
         SafeAlertAdaptiveCardHelper.apply(getPreferenceScreen());
     }
 
-    private void updateMapsSummary() {
-        SwitchPreferenceCompat maps = findPreference(SafeAlertPreferences.PREF_GOOGLE_MAPS);
-        if (maps != null) {
-            maps.setSummary(LocationLinkHelper.getLinkTypeSummary(requireContext()) + "\n"
-                    + LocationLinkHelper.getExampleLinkSummary(requireContext()));
-        }
-    }
-
-    private void updateSosModeEntry() {
-        Preference entry = findPreference("safealert_sos_mode");
-        if (entry == null) {
-            return;
-        }
-        entry.setSummary(getString(R.string.safealert_sos_mode_entry_summary,
-                SafeAlertPreferences.getSosModeLabel(requireContext())));
-    }
 
     private void refreshTriggerTogglesFromPrefs() {
         setSwitchChecked(SafeAlertPreferences.PREF_SHAKE,

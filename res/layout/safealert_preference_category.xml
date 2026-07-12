@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- PhotoCheck-style section header -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="15dp"
-    android:layout_marginTop="12dp"
-    android:layout_marginBottom="4dp"
+    android:layout_marginTop="16dp"
+    android:layout_marginBottom="6dp"
     android:background="@android:color/transparent">
 
     <TextView
@@ -13,7 +14,6 @@
         android:layout_height="wrap_content"
         android:paddingStart="4dp"
         android:paddingEnd="4dp"
-        android:textAppearance="?android:attr/textAppearanceSmall"
-        android:textColor="@color/safealert_category_title"
-        android:textStyle="bold" />
+        android:textAppearance="@style/TextAppearance.SafeAlert.Section"
+        android:textAllCaps="true" />
 </FrameLayout>
