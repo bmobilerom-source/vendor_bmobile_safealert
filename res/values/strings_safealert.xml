@@ -149,4 +149,64 @@
 
     <!-- Settings dashboard (IA_SETTINGS alias) -->
     <string name="safealert_settings_dashboard_summary">Choose Off, SMS, or Full SOS mode</string>
+
+    <!-- KidSafety — Everaid-style offline emergency guides (Apache-2.0 seed) -->
+    <string name="kidsafety_title">KidSafety</string>
+    <string name="kidsafety_summary">Offline emergency guides — step-by-step, never rewritten</string>
+    <string name="kidsafety_settings_entry_title">KidSafety</string>
+    <string name="kidsafety_settings_entry_summary">Everaid-style guides, helplines, and help for kids</string>
+    <string name="kidsafety_dashboard_summary">Offline guides · Health · Survive · Fix · Speak</string>
+    <string name="kidsafety_intro">Offline first-aid and survival guides. Instructions are shown exactly as published.</string>
+    <string name="kidsafety_download">Download guides</string>
+    <string name="kidsafety_update">Update guides</string>
+    <string name="kidsafety_optional_update">Optional: refresh seed packs online</string>
+    <string name="kidsafety_downloading">Updating…</string>
+    <string name="kidsafety_packs_heading">Guides</string>
+    <string name="kidsafety_steps_heading">Steps</string>
+    <string name="kidsafety_status_missing">Installing built-in guides…</string>
+    <string name="kidsafety_status_ready">%1$d guides ready · updated %2$s</string>
+    <string name="kidsafety_status_unknown_time">from built-in seed</string>
+    <string name="kidsafety_download_ok">Updated %1$d guides</string>
+    <string name="kidsafety_download_fail">Update failed: %1$s</string>
+    <string name="kidsafety_pack_missing">Guide not found</string>
+    <string name="kidsafety_pack_meta_fmt">%1$s · %2$s · %3$s</string>
+    <string name="kidsafety_step_timer">Suggested timer: %1$d seconds</string>
+    <string name="kidsafety_step_numbered">%1$d. %2$s</string>
+    <string name="kidsafety_verbatim_notice">Steps are shown exactly as published. KidSafety never rewrites help instructions.</string>
+    <string name="kidsafety_attribution">Guide content from Everaid seed packs (Apache-2.0) and Help Kit onepagers (CC0). https://github.com/ma1orek/Everaid · https://github.com/ai-village-agents/help-kit</string>
+
+    <string name="kidsafety_nav_guides">Guides</string>
+    <string name="kidsafety_nav_helplines">Helplines</string>
+    <string name="kidsafety_nav_kids">For kids</string>
+    <string name="kidsafety_nav_more">Settings</string>
+    <string name="kidsafety_search_hint">Search guides</string>
+    <string name="kidsafety_cat_all">All</string>
+    <string name="kidsafety_cat_health">Health</string>
+    <string name="kidsafety_cat_survive">Survive</string>
+    <string name="kidsafety_cat_fix">Fix</string>
+    <string name="kidsafety_cat_speak">Speak</string>
+    <string name="kidsafety_empty_guides">No guides available.</string>
+    <string name="kidsafety_filter_empty">No guides match this filter.</string>
+    <string name="kidsafety_guides_count">Showing %1$d of %2$d guides</string>
+    <string name="kidsafety_helplines_intro">Tap a number to dial. Use these when you need help right away.</string>
+    <string name="kidsafety_tap_to_dial">Tap to dial %1$s</string>
+    <string name="kidsafety_kids_intro">Read this with a grown-up. KidSafety is for real emergencies only — not a game.</string>
+    <string name="kidsafety_kids_call_116111">Call child helpline 116 111</string>
+    <string name="kidsafety_more_title">About &amp; updates</string>
+    <string name="kidsafety_more_offline">Guides work offline. Built-in seed packs load on first open. Online refresh is optional.</string>
+    <string name="kidsafety_sos_hint">Shake SOS still lives in SafeAlert settings. KidSafety is the guides app — it does not change SOS.</string>
+    <string name="kidsafety_eta_min">~%1$d MIN</string>
+    <string name="kidsafety_chat_start">Get started</string>
+    <string name="kidsafety_chat_next">Next step</string>
+    <string name="kidsafety_chat_finish">Finish</string>
+    <string name="kidsafety_chat_close">Close</string>
+    <string name="kidsafety_chat_done">You have completed every step. Call emergency services if you still need help.</string>
+    <string name="kidsafety_chat_intro_fallback">Follow each step carefully. Call 112 if anyone is in immediate danger.</string>
+    <string name="kidsafety_chat_call_112">Call 112</string>
+    <string name="kidsafety_timer_running">Timer: %1$d s</string>
+    <string name="kidsafety_timer_done">Timer done</string>
+    <string name="kidsafety_pdf_hint">Guide shown larger for reading — scroll if needed. Call 112 if anyone is in danger.</string>
+    <string name="kidsafety_pdf_error">Could not open this guide PDF</string>
+    <string name="kidsafety_pdf_page">Guide page %1$d</string>
+    <string name="kidsafety_pdf_badge">PDF</string>
 </resources>

@@ -4,6 +4,7 @@ android_library {
     name: "SafeAlertLib",
     srcs: ["src/**/*.java"],
     resource_dirs: ["res"],
+    asset_dirs: ["assets"],
     manifest: "AndroidManifest.xml",
     platform_apis: true,
     optimize: {

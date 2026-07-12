@@ -52,6 +52,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
         bindMapsToggle();
         bindTestPreference();
         bindCallSummary();
+        bindKidsafetyPreference();
         SafeAlertAdaptiveCardHelper.apply(getPreferenceScreen());
     }
 
@@ -304,6 +305,14 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
             showTestDialog();
             return true;
         });
+    }
+
+    private void bindKidsafetyPreference() {
+        Preference kidsafety = findPreference("safealert_kidsafety");
+        if (kidsafety == null) {
+            return;
+        }
+        kidsafety.setIntent(SafeAlertKidsafetyActivity.createIntent(requireContext()));
     }
 
     private void showTestDialog() {

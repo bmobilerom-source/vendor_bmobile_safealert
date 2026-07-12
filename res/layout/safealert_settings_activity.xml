@@ -18,7 +18,7 @@
             android:layout_height="?attr/actionBarSize"
             android:background="?attr/colorPrimary"
             app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
-            app:titleTextColor="@android:color/white" />
+            app:titleTextColor="@color/safealert_on_primary" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <FrameLayout

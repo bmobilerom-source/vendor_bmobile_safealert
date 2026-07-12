@@ -1,0 +1,7 @@
+Help Kit onepager PDFs in assets/helpkit/
+Upstream: https://github.com/ai-village-agents/help-kit
+License: CC0 1.0 Universal (public domain)
+Pinned commit: 5bbc4348a33ad3063b5b4e5f2663e583731b333c
+Files: allergy, bleeding, burns, choking, cold, cpr, heart, heat,
+       naloxone, ors, seizure, smoke, stroke, triage (each *-onepager.pdf)
+PDFs are shown verbatim in KidSafety — content is not rewritten.

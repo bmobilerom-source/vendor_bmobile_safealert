@@ -94,6 +94,14 @@
     </PreferenceCategory>
 
     <Preference
+        android:key="safealert_kidsafety"
+        android:title="@string/kidsafety_settings_entry_title"
+        android:summary="@string/kidsafety_settings_entry_summary"
+        android:order="25">
+        <intent android:action="com.bmobile.safealert.OPEN_KIDSAFETY" />
+    </Preference>
+
+    <Preference
         android:key="safealert_resources"
         android:title="@string/safealert_resources_entry_title"
         android:summary="@string/safealert_resources_entry_summary"
