@@ -56,8 +56,11 @@ public final class SafeAlertModeController {
         sApplying = true;
         try {
             applyPrefsFromQsMode(context, clamped);
-            sLastSyncedSecure = clamped;
-            putSecureMode(context, clamped);
+            if (putSecureMode(context, clamped)) {
+                sLastSyncedSecure = clamped;
+            } else {
+                Log.w(TAG, "setMode(" + clamped + ") applied prefs but Secure write failed");
+            }
             applyModeEffects(context);
         } finally {
             sApplying = false;
@@ -84,8 +87,8 @@ public final class SafeAlertModeController {
         }
         sApplying = true;
         try {
-            sLastSyncedSecure = qsMode;
             if (putSecureMode(context, qsMode)) {
+                sLastSyncedSecure = qsMode;
                 Log.d(TAG, "Mirrored SOS mode to Secure: " + qsMode);
             }
             applyModeEffects(context);
@@ -95,7 +98,11 @@ public final class SafeAlertModeController {
         SafeAlertModeContentObserver.notifyModeChanged();
     }
 
-    /** Called when Secure changes from another process (e.g. QS tile). */
+    /**
+     * Called when Secure changes from another process (e.g. QS tile), or on resume/boot.
+     * External Secure changes win; when Secure is stale vs local prefs, remirror local→Secure
+     * instead of wiping enablement.
+     */
     public static void syncFromSecureSetting(Context context) {
         if (sApplying) {
             return;
@@ -105,23 +112,52 @@ public final class SafeAlertModeController {
                 LineageSettings.Secure.SAFEALERT_SOS_MODE,
                 QS_MODE_UNSET);
         if (qsMode == QS_MODE_UNSET) {
-            sLastSyncedSecure = qsModeFromString(SafeAlertPreferences.inferSosMode(context));
+            String inferred = SafeAlertPreferences.inferSosMode(context);
+            int fromPrefs = qsModeFromString(inferred);
+            sLastSyncedSecure = fromPrefs;
+            // Seed Off/SMS/Full so QS matches; never collapse custom/siren-only to Off in Secure.
+            if (!SafeAlertPreferences.SOS_MODE_CUSTOM.equals(inferred)
+                    && !SafeAlertPreferences.SOS_MODE_SIREN.equals(inferred)
+                    && putSecureMode(context, fromPrefs)) {
+                Log.d(TAG, "Seeded unset Secure from prefs: " + fromPrefs);
+            }
             applyModeEffects(context);
             SafeAlertModeContentObserver.notifyModeChanged();
             return;
         }
         qsMode = clampQsMode(qsMode);
-        if (qsMode == sLastSyncedSecure && prefsMatchQsMode(context, qsMode)) {
+        if (prefsMatchQsMode(context, qsMode)) {
+            sLastSyncedSecure = qsMode;
             applyModeEffects(context);
             SafeAlertModeContentObserver.notifyModeChanged();
             return;
         }
+
         sApplying = true;
         try {
-            if (!prefsMatchQsMode(context, qsMode)) {
+            if (qsMode != sLastSyncedSecure) {
+                // Secure changed externally (QS tile / another process) — apply to prefs.
+                Log.d(TAG, "Applying external Secure mode " + qsMode
+                        + " (was synced=" + sLastSyncedSecure + ")");
                 applyPrefsFromQsMode(context, qsMode);
+                sLastSyncedSecure = qsMode;
+            } else {
+                // Secure matches last sync but prefs diverge (failed write / custom toggles).
+                // Prefer local and push back to Secure so enablement sticks.
+                String inferred = SafeAlertPreferences.inferSosMode(context);
+                if (SafeAlertPreferences.SOS_MODE_CUSTOM.equals(inferred)
+                        || SafeAlertPreferences.SOS_MODE_SIREN.equals(inferred)) {
+                    // Custom/siren-only: keep local toggles; do not force a QS preset wipe.
+                    Log.d(TAG, "Keeping custom/siren local toggles; Secure stays at " + qsMode);
+                } else {
+                    int fromPrefs = qsModeFromString(inferred);
+                    Log.w(TAG, "Secure stale at " + qsMode
+                            + "; remirroring local preset " + fromPrefs);
+                    if (putSecureMode(context, fromPrefs)) {
+                        sLastSyncedSecure = fromPrefs;
+                    }
+                }
             }
-            sLastSyncedSecure = qsMode;
             applyModeEffects(context);
         } finally {
             sApplying = false;
@@ -172,6 +208,7 @@ public final class SafeAlertModeController {
         if (SafeAlertPreferences.SOS_MODE_SIREN.equals(mode)) {
             return QS_MODE_FULL;
         }
+        // Custom (e.g. shake-only) is not a QS preset — treat as off for QS mapping only.
         return QS_MODE_OFF;
     }
 

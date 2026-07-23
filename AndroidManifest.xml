@@ -14,6 +14,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Sync SOS mode with QS tile (LineageSettings.Secure); privapp-whitelisted. -->
+    <uses-permission android:name="lineageos.permission.WRITE_SECURE_SETTINGS" />
     <!-- KidSafety one-click pack download (HTTPS to pinned Everaid GitHub raw URL). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
