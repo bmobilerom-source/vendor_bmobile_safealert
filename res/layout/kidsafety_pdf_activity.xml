@@ -11,9 +11,9 @@
         android:id="@+id/kidsafety_pdf_toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
-        app:titleTextColor="@color/safealert_on_primary"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+        android:background="@color/safealert_primary_dark"
+        app:titleTextColor="@android:color/white"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Dark" />
 
     <TextView
         android:id="@+id/kidsafety_pdf_hint"

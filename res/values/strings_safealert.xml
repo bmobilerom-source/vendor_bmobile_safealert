@@ -20,23 +20,36 @@
 
     <string name="safealert_setup_ready">All set — emergency contacts and permissions are configured</string>
     <string name="safealert_setup_incomplete">Add emergency contacts in Emergency information, then grant permissions here</string>
+    <string name="safealert_alerter_add_contacts">Add contacts</string>
+    <string name="safealert_alerter_stop">Stop alert</string>
+    <string name="safealert_alerter_siren_active">Siren is playing — tap Stop alert to silence</string>
+    <string name="safealert_alerter_sos_triggered">Emergency SOS activated — alerts are being sent</string>
+    <string name="safealert_alerter_location_unavailable">Could not get your location — SMS may be sent without a map link</string>
+    <string name="safealert_alerter_bg_location_denied">Location permission is limited — allow location access for SOS map links in SMS</string>
+    <string name="safealert_alerter_open_location">Open location settings</string>
     <string name="safealert_setup_location_warning">SMS location needs a GPS or network fix — enable Location in Settings, go outdoors briefly, or configure microG UnifiedNlp if you use microG</string>
 
     <string name="safealert_sos_mode_entry_title">SOS mode</string>
-    <string name="safealert_sos_mode_entry_summary">Current: %1$s — tap to choose Off, SMS, or Full</string>
+    <string name="safealert_sos_mode_entry_summary">Now: %1$s — tap to pick Off, Quiet help, or Loud help</string>
     <string name="safealert_sos_mode_page_title">SOS mode</string>
-    <string name="safealert_sos_mode_page_summary">Choose how shake SOS responds. Off disables SafeAlert. SMS and Full enable shake with different alert channels.</string>
-    <string name="safealert_mode_full_title">Full</string>
-    <string name="safealert_mode_full_summary">Shake SOS, SMS with location, and loud siren</string>
+    <string name="safealert_sos_mode_page_summary">Pick what happens when the phone is shaken for help. Ask a grown-up to choose with you. SOS is only for real emergencies — not a game.</string>
+    <string name="safealert_sos_mode_choices_title">What should a shake do?</string>
+    <string name="safealert_sos_mode_tip_title">Grown-up tip</string>
+    <string name="safealert_sos_mode_tip_summary">Practice together first. Never shake for fun — it can worry people who care about you.</string>
+    <string name="safealert_sos_mode_kids_cta_title">Help for kids</string>
+    <string name="safealert_sos_mode_kids_cta_summary">Simple guide to read with a grown-up</string>
+    <string name="safealert_mode_full_title">Loud help</string>
+    <string name="safealert_mode_full_summary">Shake twice → text helpers, share where you are, and play a loud siren so people nearby can hear</string>
     <string name="safealert_mode_off_title">Off</string>
-    <string name="safealert_mode_off_summary">SafeAlert disabled — no shake monitoring</string>
-    <string name="safealert_mode_sms_title">SMS</string>
-    <string name="safealert_mode_sms_summary">Shake SOS and SMS with location — no siren</string>
+    <string name="safealert_mode_off_summary">Shake SOS is turned off. The phone will not listen for shakes</string>
+    <string name="safealert_mode_sms_title">Quiet help</string>
+    <string name="safealert_mode_sms_summary">Shake twice → text helpers with where you are. No loud siren</string>
     <string name="safealert_mode_custom_title">Custom</string>
     <string name="safealert_mode_custom_off">Shake SOS off</string>
-    <string name="safealert_mode_selected_suffix">&#10;&#10;Shake, SMS, and siren toggles are set for this mode.</string>
-    <string name="safealert_mode_selected_title">%1$s ✓</string>
+    <string name="safealert_mode_selected_suffix">&#10;&#10;✓ This one is on right now</string>
+    <string name="safealert_mode_selected_title">✓ %1$s</string>
     <string name="safealert_mode_applied">SOS mode updated</string>
+    <string name="safealert_mode_selected_badge">On now</string>
 
     <string name="safealert_shake_title">Use shake SOS</string>
     <string name="safealert_shake_summary">Shake your phone firmly twice in a row to trigger an alert</string>
@@ -153,7 +166,7 @@
     <string name="safealert_tip_emergency">If you are in immediate danger, call 112. For support and advice, use 116 006 where available.</string>
 
     <!-- Settings dashboard (IA_SETTINGS alias) -->
-    <string name="safealert_settings_dashboard_summary">Choose Off, SMS, or Full SOS mode</string>
+    <string name="safealert_settings_dashboard_summary">Choose Off, Quiet help, or Loud help</string>
 
     <!-- KidSafety — Everaid-style offline emergency guides (Apache-2.0 seed) -->
     <string name="kidsafety_title">KidSafety</string>

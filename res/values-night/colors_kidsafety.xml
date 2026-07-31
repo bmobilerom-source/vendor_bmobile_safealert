@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="kidsafety_text_secondary">#A1A1A6</color>
+    <color name="kidsafety_text_secondary">#B0B6BF</color>
+    <color name="kidsafety_chip_unselected">@color/safealert_chip_bg</color>
     <color name="kidsafety_chip_text_unselected">@color/safealert_category_title</color>
-    <color name="kidsafety_nav_unselected">#A1A1A6</color>
-    <color name="kidsafety_urgency_info">#A1A1A6</color>
+    <color name="kidsafety_nav_unselected">#8A919C</color>
+    <color name="kidsafety_urgency_info">#8A919C</color>
     <color name="kidsafety_step_divider">#3A3A3C</color>
+    <color name="kidsafety_bubble">@color/safealert_chip_bg</color>
     <color name="kidsafety_health">#66BB6A</color>
     <color name="kidsafety_survive">#FFA726</color>
     <color name="kidsafety_fix">#42A5F5</color>

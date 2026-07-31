@@ -3,7 +3,9 @@ package com.bmobile.safealert.ui;
 import android.os.Bundle;
 import android.view.View;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.core.app.ActivityCompat;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -14,18 +16,23 @@ import com.bmobile.safealert.R;
 import com.bmobile.safealert.prefs.SafeAlertModeContentObserver;
 import com.bmobile.safealert.prefs.SafeAlertModeController;
 import com.bmobile.safealert.prefs.SafeAlertModeUiListener;
-import com.bmobile.safealert.prefs.SafeAlertPreferences;
 
-/** Preset SOS modes: Off, SMS, Full — synced with QS tile via LineageSettings.Secure. */
+/** Preset SOS modes: Off, Quiet help, Loud help — synced with QS tile. */
 public class SafeAlertSosModeFragment extends PreferenceFragmentCompat
         implements SafeAlertModeUiListener {
     private static final String KEY_MODE_OFF = "safealert_mode_off";
     private static final String KEY_MODE_SMS = "safealert_mode_sms";
     private static final String KEY_MODE_FULL = "safealert_mode_full";
+    private static final String KEY_KIDS = "safealert_sos_mode_kids";
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.safealert_sos_modes, rootKey);
+        Preference kids = findPreference(KEY_KIDS);
+        if (kids != null) {
+            kids.setIntent(SafeAlertKidsafetyActivity.createIntent(
+                    requireContext(), SafeAlertKidsafetyActivity.TAB_KIDS));
+        }
         bindModePreference(KEY_MODE_OFF, SafeAlertModeController.QS_MODE_OFF);
         bindModePreference(KEY_MODE_SMS, SafeAlertModeController.QS_MODE_SMS);
         bindModePreference(KEY_MODE_FULL, SafeAlertModeController.QS_MODE_FULL);
@@ -99,19 +106,54 @@ public class SafeAlertSosModeFragment extends PreferenceFragmentCompat
         int active = SafeAlertModeController.getMode(requireContext());
         String selectedSuffix = getString(R.string.safealert_mode_selected_suffix);
         setModeRow(KEY_MODE_OFF, R.string.safealert_mode_off_title,
-                R.string.safealert_mode_off_summary,
+                R.string.safealert_mode_off_summary, R.drawable.safealert_ic_sos_off,
                 active == SafeAlertModeController.QS_MODE_OFF, selectedSuffix);
         setModeRow(KEY_MODE_SMS, R.string.safealert_mode_sms_title,
-                R.string.safealert_mode_sms_summary,
+                R.string.safealert_mode_sms_summary, R.drawable.safealert_ic_sos_sms,
                 active == SafeAlertModeController.QS_MODE_SMS, selectedSuffix);
         setModeRow(KEY_MODE_FULL, R.string.safealert_mode_full_title,
-                R.string.safealert_mode_full_summary,
+                R.string.safealert_mode_full_summary, R.drawable.safealert_ic_sos_full,
                 active == SafeAlertModeController.QS_MODE_FULL, selectedSuffix);
         SafeAlertAdaptiveCardHelper.apply(getPreferenceScreen());
+        // Re-apply custom choice layouts after adaptive pass.
+        refreshModeLayouts(active);
     }
 
-    private void setModeRow(String key, int titleRes, int summaryRes, boolean selected,
-            String suffix) {
+    private void refreshModeLayouts(int active) {
+        Preference off = findPreference(KEY_MODE_OFF);
+        Preference sms = findPreference(KEY_MODE_SMS);
+        Preference full = findPreference(KEY_MODE_FULL);
+        Preference tip = findPreference("safealert_sos_mode_tip");
+        Preference kids = findPreference(KEY_KIDS);
+        Preference intro = findPreference("safealert_sos_mode_intro");
+        if (off != null) {
+            off.setLayoutResource(active == SafeAlertModeController.QS_MODE_OFF
+                    ? R.layout.safealert_sos_mode_choice_selected
+                    : R.layout.safealert_sos_mode_choice);
+        }
+        if (sms != null) {
+            sms.setLayoutResource(active == SafeAlertModeController.QS_MODE_SMS
+                    ? R.layout.safealert_sos_mode_choice_selected
+                    : R.layout.safealert_sos_mode_choice);
+        }
+        if (full != null) {
+            full.setLayoutResource(active == SafeAlertModeController.QS_MODE_FULL
+                    ? R.layout.safealert_sos_mode_choice_selected
+                    : R.layout.safealert_sos_mode_choice);
+        }
+        if (tip != null) {
+            tip.setLayoutResource(R.layout.safealert_sos_mode_tip);
+        }
+        if (kids != null) {
+            kids.setLayoutResource(R.layout.safealert_preference_cta);
+        }
+        if (intro != null) {
+            intro.setLayoutResource(R.layout.safealert_sos_intro);
+        }
+    }
+
+    private void setModeRow(String key, @StringRes int titleRes, @StringRes int summaryRes,
+            @DrawableRes int iconRes, boolean selected, String suffix) {
         Preference preference = findPreference(key);
         if (preference == null) {
             return;
@@ -124,6 +166,7 @@ public class SafeAlertSosModeFragment extends PreferenceFragmentCompat
         }
         preference.setTitle(title);
         preference.setSummary(summary);
+        preference.setIcon(iconRes);
     }
 
     private boolean hasCorePermissions() {

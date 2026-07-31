@@ -53,6 +53,7 @@ public class SafeAlertKidsafetyPdfActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        SafeAlertTheme.applyActivityTheme(this);
         setContentView(R.layout.kidsafety_pdf_activity);
 
         String packId = getIntent() != null ? getIntent().getStringExtra(EXTRA_PACK_ID) : null;

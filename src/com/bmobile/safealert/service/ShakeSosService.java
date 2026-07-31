@@ -339,14 +339,29 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             return;
         }
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm == null) {
+            return;
+        }
+        // Recreate if an older louder channel exists from prior builds.
+        NotificationChannel existing = nm.getNotificationChannel(CHANNEL_ID);
+        if (existing != null
+                && existing.getImportance() > NotificationManager.IMPORTANCE_MIN) {
+            nm.deleteNotificationChannel(CHANNEL_ID);
+        }
         NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
                 getString(R.string.safealert_notification_channel),
-                NotificationManager.IMPORTANCE_LOW);
-        NotificationManager nm = getSystemService(NotificationManager.class);
-        if (nm != null) {
-            nm.createNotificationChannel(channel);
+                NotificationManager.IMPORTANCE_MIN);
+        channel.setShowBadge(false);
+        channel.enableLights(false);
+        channel.enableVibration(false);
+        channel.setSound(null, null);
+        channel.setLockscreenVisibility(Notification.VISIBILITY_SECRET);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            channel.setAllowBubbles(false);
         }
+        nm.createNotificationChannel(channel);
     }
 
     private Notification buildNotification() {
@@ -354,12 +369,24 @@ public class ShakeSosService extends Service implements SensorEventListener, Loc
         open.setAction(SafeAlertSettingsActivity.ACTION_OPEN_SETTINGS);
         PendingIntent pi = PendingIntent.getActivity(
                 this, 0, open, PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(this, CHANNEL_ID)
+        Notification.Builder builder = new Notification.Builder(this, CHANNEL_ID)
                 .setContentTitle(getString(R.string.safealert_notification_title))
                 .setContentText(getString(R.string.safealert_notification_text))
                 .setSmallIcon(android.R.drawable.ic_dialog_alert)
                 .setContentIntent(pi)
                 .setOngoing(true)
-                .build();
+                .setSilent(true)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+                .setLocalOnly(true)
+                .setCategory(Notification.CATEGORY_SERVICE)
+                .setVisibility(Notification.VISIBILITY_SECRET)
+                .setPriority(Notification.PRIORITY_MIN);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_DEFERRED);
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        }
+        return builder.build();
     }
 }

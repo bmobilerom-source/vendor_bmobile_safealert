@@ -47,6 +47,11 @@ public final class SafeAlertHelper {
      */
     public static void triggerSos(Context context) {
         Context app = context.getApplicationContext();
+        try {
+            SafeAlertAlerterHelper.showSosTriggered(app);
+        } catch (RuntimeException bannerError) {
+            Log.w(TAG, "SOS banner failed", bannerError);
+        }
 
         if (SafeAlertPreferences.isCallEnabled(app)) {
             dialEmergency(app);
@@ -54,6 +59,7 @@ public final class SafeAlertHelper {
 
         if (SafeAlertPreferences.isSmsEnabled(app)) {
             if (hasPermission(app, Manifest.permission.SEND_SMS)) {
+                maybeWarnLocationPermission(app);
                 sendSmsWithLocation(app);
             } else {
                 Log.w(TAG, "SEND_SMS not granted");
@@ -97,6 +103,7 @@ public final class SafeAlertHelper {
 
     public static void stopAlert(Context context) {
         stopSiren(context);
+        SafeAlertAlerterHelper.hideSosTriggered(context);
         resetSosSession();
     }
 
@@ -133,11 +140,37 @@ public final class SafeAlertHelper {
         SafeAlertLocationFetcher.fetchAsync(app, (location, source) -> {
             if (location != null) {
                 Log.i(TAG, "SMS location acquired via " + source);
+                SafeAlertAlerterHelper.hideLocationUnavailable(app);
             } else {
                 Log.w(TAG, "SMS sending without location — no fix from providers");
+                try {
+                    SafeAlertAlerterHelper.showLocationUnavailable(app);
+                } catch (RuntimeException bannerError) {
+                    Log.w(TAG, "Location banner failed", bannerError);
+                }
             }
             sendSmsToContacts(app, contacts, location);
         });
+    }
+
+    private static void maybeWarnLocationPermission(Context context) {
+        if (SafeAlertLocationFetcher.hasLocationPermission(context)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    && hasPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
+                    && !hasPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION)) {
+                try {
+                    SafeAlertAlerterHelper.showBackgroundLocationDenied(context);
+                } catch (RuntimeException bannerError) {
+                    Log.w(TAG, "Background location banner failed", bannerError);
+                }
+            }
+            return;
+        }
+        try {
+            SafeAlertAlerterHelper.showBackgroundLocationDenied(context);
+        } catch (RuntimeException bannerError) {
+            Log.w(TAG, "Location permission banner failed", bannerError);
+        }
     }
 
     private static void sendSmsToContacts(Context context, List<EmergencyContact> contacts,
@@ -214,6 +247,11 @@ public final class SafeAlertHelper {
             sSirenPlayer.setLooping(true);
             sSirenPlayer.prepare();
             sSirenPlayer.start();
+            try {
+                SafeAlertAlerterHelper.showSirenActive(context);
+            } catch (RuntimeException bannerError) {
+                Log.w(TAG, "Siren banner failed", bannerError);
+            }
         } catch (Exception e) {
             Log.w(TAG, "Siren failed", e);
             sSirenPlayer = null;
@@ -235,6 +273,9 @@ public final class SafeAlertHelper {
             } catch (Exception ignored) {
             }
             sSirenPlayer = null;
+        }
+        if (context != null) {
+            SafeAlertAlerterHelper.hideSirenActive(context);
         }
     }
 

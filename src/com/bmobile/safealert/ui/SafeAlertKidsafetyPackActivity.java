@@ -51,6 +51,7 @@ public class SafeAlertKidsafetyPackActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        SafeAlertTheme.applyActivityTheme(this);
         setContentView(R.layout.kidsafety_chat_activity);
 
         String packId = getIntent() != null ? getIntent().getStringExtra(EXTRA_PACK_ID) : null;

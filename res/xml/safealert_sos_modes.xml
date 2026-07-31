@@ -1,33 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:key="safealert_sos_mode_screen"
     android:title="@string/safealert_sos_mode_page_title">
+
+    <com.android.settingslib.widget.IllustrationPreference
+        android:key="safealert_sos_illustration"
+        android:selectable="false"
+        android:order="-1000"
+        app:lottie_rawRes="@raw/safealert_sos_hero" />
 
     <Preference
         android:key="safealert_sos_mode_intro"
         android:title="@string/safealert_sos_mode_page_title"
         android:summary="@string/safealert_sos_mode_page_summary"
         android:selectable="false"
+        android:layout="@layout/safealert_sos_intro"
         android:order="-100" />
 
     <PreferenceCategory
         android:key="safealert_sos_mode_category"
-        android:title="@string/safealert_sos_mode_page_title"
+        android:title="@string/safealert_sos_mode_choices_title"
         android:order="10">
 
         <Preference
             android:key="safealert_mode_off"
             android:title="@string/safealert_mode_off_title"
-            android:summary="@string/safealert_mode_off_summary" />
+            android:summary="@string/safealert_mode_off_summary"
+            android:icon="@drawable/safealert_ic_sos_off"
+            android:layout="@layout/safealert_sos_mode_choice" />
 
         <Preference
             android:key="safealert_mode_sms"
             android:title="@string/safealert_mode_sms_title"
-            android:summary="@string/safealert_mode_sms_summary" />
+            android:summary="@string/safealert_mode_sms_summary"
+            android:icon="@drawable/safealert_ic_sos_sms"
+            android:layout="@layout/safealert_sos_mode_choice" />
 
         <Preference
             android:key="safealert_mode_full"
             android:title="@string/safealert_mode_full_title"
-            android:summary="@string/safealert_mode_full_summary" />
+            android:summary="@string/safealert_mode_full_summary"
+            android:icon="@drawable/safealert_ic_sos_full"
+            android:layout="@layout/safealert_sos_mode_choice" />
     </PreferenceCategory>
+
+    <Preference
+        android:key="safealert_sos_mode_tip"
+        android:title="@string/safealert_sos_mode_tip_title"
+        android:summary="@string/safealert_sos_mode_tip_summary"
+        android:selectable="false"
+        android:layout="@layout/safealert_sos_mode_tip"
+        android:order="20" />
+
+    <Preference
+        android:key="safealert_sos_mode_kids"
+        android:title="@string/safealert_sos_mode_kids_cta_title"
+        android:summary="@string/safealert_sos_mode_kids_cta_summary"
+        android:layout="@layout/safealert_preference_cta"
+        android:order="30">
+        <intent android:action="com.bmobile.safealert.OPEN_KIDSAFETY" />
+    </Preference>
 </PreferenceScreen>

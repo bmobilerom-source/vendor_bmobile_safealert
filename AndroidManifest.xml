@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Sync SOS mode with QS tile (LineageSettings.Secure); privapp-whitelisted. -->
     <uses-permission android:name="lineageos.permission.WRITE_SECURE_SETTINGS" />
+    <!-- Vendor-only SystemUI top alert banners (signature). -->
+    <uses-permission android:name="com.bmobile.permission.SHOW_SYSTEM_ALERT" />
     <!-- KidSafety one-click pack download (HTTPS to pinned Everaid GitHub raw URL). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -156,6 +158,14 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="com.bmobile.safealert.action.APPLY_FROM_QS" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".SafeAlertAlerterActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.bmobile.safealert.action.STOP_ALERT_FROM_BANNER" />
             </intent-filter>
         </receiver>
 

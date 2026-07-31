@@ -5,24 +5,24 @@
     <color name="kidsafety_surface">@color/safealert_card_background</color>
     <color name="kidsafety_surface_elevated">@color/safealert_card_background</color>
     <color name="kidsafety_text">@color/safealert_category_title</color>
-    <color name="kidsafety_text_secondary">#757575</color>
+    <!-- Stronger secondary for WCAG on light page bg — match System AI -->
+    <color name="kidsafety_text_secondary">#455A64</color>
     <color name="kidsafety_chip_selected">@color/safealert_primary</color>
-    <color name="kidsafety_chip_unselected">@color/safealert_card_background</color>
+    <color name="kidsafety_chip_unselected">@color/safealert_chip_bg</color>
     <color name="kidsafety_chip_text_selected">@color/safealert_on_primary</color>
     <color name="kidsafety_chip_text_unselected">@color/safealert_category_title</color>
-    <!-- Category accents (content labels only — chrome stays Monet) -->
     <color name="kidsafety_health">#2E7D32</color>
     <color name="kidsafety_survive">#EF6C00</color>
     <color name="kidsafety_fix">#1565C0</color>
     <color name="kidsafety_speak">#00897B</color>
     <color name="kidsafety_urgency_emergency">@color/safealert_primary</color>
     <color name="kidsafety_urgency_warning">@color/safealert_banner_incomplete</color>
-    <color name="kidsafety_urgency_info">#757575</color>
+    <color name="kidsafety_urgency_info">#455A64</color>
     <color name="kidsafety_card_bg">@color/safealert_card_background</color>
     <color name="kidsafety_nav_selected">@color/safealert_primary</color>
-    <color name="kidsafety_nav_unselected">#757575</color>
-    <color name="kidsafety_step_divider">#E0E0E0</color>
-    <color name="kidsafety_bubble">@color/safealert_card_background</color>
+    <color name="kidsafety_nav_unselected">#455A64</color>
+    <color name="kidsafety_step_divider">#CFD8DC</color>
+    <color name="kidsafety_bubble">@color/safealert_chip_bg</color>
     <color name="kidsafety_cta">@color/safealert_primary</color>
     <color name="kidsafety_cta_text">@color/safealert_on_primary</color>
 </resources>

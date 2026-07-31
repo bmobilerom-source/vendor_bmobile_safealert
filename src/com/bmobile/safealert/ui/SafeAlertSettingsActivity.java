@@ -42,6 +42,7 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        SafeAlertTheme.applyActivityTheme(this);
         setContentView(R.layout.safealert_settings_activity);
         Toolbar toolbar = findViewById(R.id.safealert_toolbar);
         setSupportActionBar(toolbar);
@@ -186,13 +187,15 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
     }
 
     void showPermissionRationale() {
-        new AlertDialog.Builder(this, R.style.Theme_SafeAlert_Dialog)
+        AlertDialog dialog = new AlertDialog.Builder(this, R.style.Theme_SafeAlert_Dialog)
                 .setTitle(R.string.safealert_title)
                 .setMessage(R.string.safealert_permission_needed)
                 .setPositiveButton(android.R.string.ok, (d, w) ->
                         requestNeededPermissionsIfMissing())
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .create();
+        dialog.setOnShowListener(d -> SafeAlertTheme.applyDialogTextColors(dialog, this));
+        dialog.show();
     }
 
     private Fragment createInitialFragment() {
@@ -227,8 +230,6 @@ public class SafeAlertSettingsActivity extends AppCompatActivity
         }
         if (fragment instanceof SafeAlertSosModeFragment) {
             getSupportActionBar().setTitle(R.string.safealert_sos_mode_page_title);
-        } else if (fragment instanceof SafeAlertMoreFragment) {
-            getSupportActionBar().setTitle(R.string.safealert_more_page_title);
         } else if (fragment instanceof SafeAlertResourcesFragment) {
             getSupportActionBar().setTitle(R.string.safealert_resources_page_title);
         } else if (fragment instanceof SafeAlertPreferenceFragment) {

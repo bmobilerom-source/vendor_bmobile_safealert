@@ -21,6 +21,7 @@ import org.lineageos.internal.ui.BmobileToast;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.bmobile.safealert.R;
+import com.bmobile.safealert.alert.SafeAlertAlerterHelper;
 import com.bmobile.safealert.alert.SafeAlertHelper;
 import com.bmobile.safealert.host.EmergencyInfoHostBridge;
 import com.bmobile.safealert.location.LocationLinkHelper;
@@ -317,7 +318,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
                 return true;
             }
             if (!EmergencyInfoHostBridge.hasEmergencyContacts(requireContext())) {
-                BmobileToast.showWarning(requireContext(), R.string.safealert_setup_incomplete);
+                SafeAlertAlerterHelper.showSetupIncomplete(requireContext());
                 return true;
             }
             if (!ensurePermissions()) {
@@ -343,6 +344,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
                         (d, w) -> confirmTestCall(emergencyNumber))
                 .create();
         dialog.setOnShowListener(d -> {
+            SafeAlertTheme.applyDialogTextColors(dialog, requireContext());
             if (dialog.getButton(AlertDialog.BUTTON_NEUTRAL) != null) {
                 updateSirenTestButton(dialog.getButton(AlertDialog.BUTTON_NEUTRAL));
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
@@ -369,7 +371,7 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
     }
 
     private void confirmTestCall(String emergencyNumber) {
-        new AlertDialog.Builder(requireContext(), R.style.Theme_SafeAlert_Dialog)
+        AlertDialog dialog = new AlertDialog.Builder(requireContext(), R.style.Theme_SafeAlert_Dialog)
                 .setTitle(R.string.safealert_test_title)
                 .setMessage(getString(R.string.safealert_test_call_confirm, emergencyNumber))
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
@@ -378,7 +380,9 @@ public class SafeAlertPreferenceFragment extends PreferenceFragmentCompat
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .create();
+        dialog.setOnShowListener(d -> SafeAlertTheme.applyDialogTextColors(dialog, requireContext()));
+        dialog.show();
     }
 
     private void updateSetupBanner() {

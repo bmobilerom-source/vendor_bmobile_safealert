@@ -121,6 +121,9 @@ public final class SafeAlertAdaptiveCardHelper {
                         : R.layout.safealert_adaptive_preference_card_middle;
             }
             pref.setLayoutResource(layout);
+            if (isSwitch) {
+                pref.setWidgetLayoutResource(R.layout.safealert_preference_widget_switch);
+            }
         }
     }
 
@@ -142,7 +145,14 @@ public final class SafeAlertAdaptiveCardHelper {
                 || "safealert_test".equals(key)
                 || "safealert_more".equals(key)
                 || "safealert_intro".equals(key)
-                || "safealert_resources".equals(key)) {
+                || "safealert_resources".equals(key)
+                || "safealert_sos_mode_intro".equals(key)
+                || "safealert_sos_illustration".equals(key)
+                || "safealert_sos_mode_tip".equals(key)
+                || "safealert_sos_mode_kids".equals(key)
+                || "safealert_mode_off".equals(key)
+                || "safealert_mode_sms".equals(key)
+                || "safealert_mode_full".equals(key)) {
             return false;
         }
         return true;

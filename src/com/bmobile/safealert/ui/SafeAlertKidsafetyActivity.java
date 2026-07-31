@@ -91,9 +91,18 @@ public class SafeAlertKidsafetyActivity extends AppCompatActivity {
         return intent;
     }
 
+    public static Intent createIntent(Context context, String tab) {
+        Intent intent = createIntent(context);
+        if (tab != null) {
+            intent.putExtra(EXTRA_TAB, tab);
+        }
+        return intent;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        SafeAlertTheme.applyActivityTheme(this);
         setContentView(R.layout.kidsafety_activity);
 
         KidsafetyPackStore.ensureSeedInstalled(this);

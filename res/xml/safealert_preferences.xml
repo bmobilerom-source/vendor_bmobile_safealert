@@ -96,9 +96,9 @@
 
     <Preference
         android:key="safealert_more"
-        android:title="@string/safealert_more_entry_title"
-        android:summary="@string/safealert_more_entry_summary"
-        android:fragment="com.bmobile.safealert.ui.SafeAlertMoreFragment"
+        android:title="@string/safealert_resources_entry_title"
+        android:summary="@string/safealert_resources_entry_summary"
+        android:fragment="com.bmobile.safealert.ui.SafeAlertResourcesFragment"
         android:layout="@layout/safealert_preference_action"
         android:order="30" />
 </PreferenceScreen>
